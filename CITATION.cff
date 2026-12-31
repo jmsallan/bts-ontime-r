@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite BTS as the source of the data."
+type: software
+title: "bts-ontime-r: a reproducible R pipeline for BTS Reporting Carrier On-Time Performance data"
+authors:
+  - given-names: "Jose M"
+    family-names: "Sallan"
+repository-code: "https://github.com/jmsallan/bts-ontime-r"
+license: MIT
+keywords:
+  - air transport
+  - flight delays
+  - on-time performance
+  - open data
+  - R
+references:
+  - type: data
+    title: "Airline On-Time Performance Data: Reporting Carrier On-Time Performance (1987-present)"
+    authors:
+      - name: "Bureau of Transportation Statistics, U.S. Department of Transportation"
+    url: "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr"
