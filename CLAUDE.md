@@ -123,17 +123,17 @@ These are the easy mistakes. Read them before touching cleaning code.
 - Reporting carriers operate the flight; they are not necessarily the brand that sold it.
 - Candidate key: `FlightDate`, `Reporting_Airline`, `Flight_Number_Reporting_Airline`, `OriginAirportID`, `DestAirportID`, `CRSDepTime`. Test its uniqueness; do not assume it.
 
-## Confirmed on the first real file
+## Confirmed on the 2025 files
 
-Checked on the January 2025 file (539,747 rows). This is one month only: the validation of each month must still test the last two points.
+Checked on the 12 monthly files of 2025 (7,001,619 rows). Other years may differ: the validation of each month must still test the last two points.
 
 - The URL template and the CSV name are correct. The ZIP also contains a `readme.html`.
 - The CSV has 109 named columns, plus an empty, unnamed last column created by a trailing comma. Drop that column when reading.
 - The file contains only ASCII characters. Read it as UTF-8.
-- `2400` appears in `DepTime`, `ArrTime`, `WheelsOff` and `WheelsOn`, but not in the scheduled times. `0000` does not appear.
+- `2400` appears in the actual times and, rarely, in the scheduled ones: `CRSDepTime` in 1 flight (July) and `CRSArrTime` in 2 (August). `0000` does not appear.
 - `ArrDel15` is empty for every cancelled or diverted flight. Do not treat these flights as on time.
-- Cause fields are filled for all flights with `ArrDel15 == 1` and for no others, and they always sum to `ArrDelay`.
-- The candidate key is unique.
+- Cause fields are filled for all flights with `ArrDel15 == 1` and for no others. They sum to `ArrDelay` except in 14 of 1,534,638 flights (September to November, all `WN`), where the five causes are 0. Flag these flights; do not correct them silently.
+- The candidate key is unique within each month.
 
 ## Validation
 
