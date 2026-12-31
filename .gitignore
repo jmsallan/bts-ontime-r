@@ -1,0 +1,15 @@
+# Data: large and reproducible
+data/raw/
+data/processed/
+
+# R and RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Quarto
+.quarto/
+docs/_site/
+
+.DS_Store

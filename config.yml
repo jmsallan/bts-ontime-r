@@ -1,0 +1,15 @@
+default:
+  years: [2025]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+  source:
+    url_template: "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip"
+
+  download:
+    timeout_seconds: 1800   # per attempt
+    max_tries: 4
+    pause_seconds: 5        # between months
+
+  paths:
+    raw: "data/raw"
+    manifest: "metadata/download_manifest.csv"
