@@ -123,16 +123,17 @@ These are the easy mistakes. Read them before touching cleaning code.
 - Reporting carriers operate the flight; they are not necessarily the brand that sold it.
 - Candidate key: `FlightDate`, `Reporting_Airline`, `Flight_Number_Reporting_Airline`, `OriginAirportID`, `DestAirportID`, `CRSDepTime`. Test its uniqueness; do not assume it.
 
-## Check on the first real file
+## Confirmed on the first real file
 
-These come from general knowledge of the dataset or third-party code and have not been checked against a 2025 file. Confirm each one, then update this file and delete the item.
+Checked on the January 2025 file (539,747 rows). This is one month only: the validation of each month must still test the last two points.
 
-- [ ] URL template and name of the CSV inside the ZIP
-- [ ] Number of columns, and whether a trailing comma creates an empty last column
-- [ ] File encoding
-- [ ] `2400` appears in clock fields
-- [ ] Cause fields filled only when `ArrDel15 == 1`, and summing to `ArrDelay`
-- [ ] Uniqueness of the candidate key
+- The URL template and the CSV name are correct. The ZIP also contains a `readme.html`.
+- The CSV has 109 named columns, plus an empty, unnamed last column created by a trailing comma. Drop that column when reading.
+- The file contains only ASCII characters. Read it as UTF-8.
+- `2400` appears in `DepTime`, `ArrTime`, `WheelsOff` and `WheelsOn`, but not in the scheduled times. `0000` does not appear.
+- `ArrDel15` is empty for every cancelled or diverted flight. Do not treat these flights as on time.
+- Cause fields are filled for all flights with `ArrDel15 == 1` and for no others, and they always sum to `ArrDelay`.
+- The candidate key is unique.
 
 ## Validation
 
