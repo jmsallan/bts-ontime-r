@@ -40,6 +40,10 @@ Rscript scripts/04_validate.R
 
 The first script downloads every month listed in `config.yml`, one at a time. A monthly ZIP file takes about 30 MB, and the CSV inside it about 250 MB. The files are not extracted to disk. The second script builds the tables of airports and carriers. The third cleans and validates each month and saves it, and the fourth checks the saved files.
 
+For the 12 months of 2025, the whole process took 11 minutes on a Mac, of which 3 were processing and the rest downloading. It needs about 550 MB of disk space, besides the R packages. If it is interrupted, run it again: months already downloaded are skipped.
+
+After downloading, git shows `metadata/download_manifest.csv` and `metadata/reference_manifest.csv` as modified, because they record the date of each download. If only the `downloaded_at` column changes, the data are the same as those used here. If `csv_sha256` changes, BTS has revised that month.
+
 To process a single month, which also works with the third and fourth scripts:
 
 ```bash
