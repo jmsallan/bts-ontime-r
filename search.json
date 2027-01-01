@@ -1,0 +1,412 @@
+[
+  {
+    "objectID": "01-data-acquisition.html",
+    "href": "01-data-acquisition.html",
+    "title": "Data acquisition and reading",
+    "section": "",
+    "text": "This page explains where the raw data come from, how the monthly files are downloaded and how they are read into R. What is done with the data afterwards is explained in Data cleaning.\nIts figures are computed when the page is rendered, by reading 12 monthly files with 7,001,619 flights (years: 2025).",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "01-data-acquisition.html#source",
+    "href": "01-data-acquisition.html#source",
+    "title": "Data acquisition and reading",
+    "section": "Source",
+    "text": "Source\nThe data are the Reporting Carrier On-Time Performance (1987-present) table of the U.S. Bureau of Transportation Statistics (BTS). Each row is a scheduled domestic flight, reported by the airline that operates it.\nBTS publishes one ZIP file per month. Each one contains a CSV file with the flights and a readme.html file with the description of the fields.",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "01-data-acquisition.html#download",
+    "href": "01-data-acquisition.html#download",
+    "title": "Data acquisition and reading",
+    "section": "Download",
+    "text": "Download\nscripts/01_download.R downloads the months set in config.yml, one at a time. Before a file is accepted, inspect_zip() checks that it:\n\nis a ZIP file, and not an error page;\ncontains exactly one CSV for the month requested;\nis complete: the whole CSV is read and its size compared with the one declared in the ZIP.\n\nmetadata/download_manifest.csv records the origin, date, size and SHA-256 checksums of each file, and its number of rows. A file already on disk is not downloaded again if its checksum matches. If BTS revises a month, the change is reported and the previous file is kept.\n\n\n\n\n\nMonth\nDownloaded\nZIP (MB)\nRows\nCSV checksum (start)\n\n\n\n\n2025-01\n2026-12-31\n27.1\n539,747\nd7c7d59452ca\n\n\n2025-02\n2026-12-31\n25.3\n504,884\nfd6b7aa423cf\n\n\n2025-03\n2026-12-31\n30.5\n600,872\nba031a484a67\n\n\n2025-04\n2026-12-31\n29.4\n583,950\n1124d8e68633\n\n\n2025-05\n2026-12-31\n30.8\n605,648\n644c6d36949a\n\n\n2025-06\n2026-12-31\n31.1\n611,575\na5b0b743e01e\n\n\n2025-07\n2026-12-31\n32.2\n631,428\n8e1889b42eb9\n\n\n2025-08\n2026-12-31\n30.9\n602,378\n8300437f9b54\n\n\n2025-09\n2026-12-31\n28.2\n562,439\n6b189acc187f\n\n\n2025-10\n2026-12-31\n30.7\n605,844\n1162446fa628\n\n\n2025-11\n2026-12-31\n28.8\n570,550\n6d6d63f3bb31\n\n\n2025-12\n2026-12-31\n30.3\n582,304\ned0a64556265",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "01-data-acquisition.html#format-of-the-files",
+    "href": "01-data-acquisition.html#format-of-the-files",
+    "title": "Data acquisition and reading",
+    "section": "Format of the files",
+    "text": "Format of the files\n\nThe first line has the names of the columns. There are 109 columns with a name and 1 without one: each line ends with a comma, which creates an empty column at the end.\nMissing values are empty fields.\nMinutes, distances and most yes/no indicators are written with decimals, such as 15.00 or 1.00, although they are whole numbers.\nClock times are text in the form hhmm, with leading zeros. Midnight at the end of the day is 2400, which appears 8,958 times.",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "01-data-acquisition.html#reading",
+    "href": "01-data-acquisition.html#reading",
+    "title": "Data acquisition and reading",
+    "section": "Reading",
+    "text": "Reading\nread_month() in R/read.R reads one month directly from its ZIP file, without extracting it to the project. It works in four steps:\n\nFind the file. The month must be in the manifest and its ZIP file on disk.\nCheck the columns. The header is compared with metadata/schema.csv, which describes each column. The unnamed column is the only one that may be absent from the schema, and it is skipped.\nRead with explicit types. The type of each column comes from the schema. It is never guessed from the data.\nCount the rows. The number must be the one recorded in the manifest.\n\nMonths are read one at a time, because each takes about 510 MB of memory.\n\nTypes\n\n\n\n\n\nType in the schema\nColumns\nRead as\n\n\n\n\ncharacter\n43\ntext\n\n\ndate\n1\ndate\n\n\ninteger\n60\nnumber with decimals\n\n\nlogical\n5\nnumber with decimals\n\n\n\n\n\nIntegers and logical values are read as numbers with decimals because BTS writes many of them that way. They take their final type during cleaning, where a value that does not fit is an error. Clock times are read as text, to keep the leading zeros.\n\n\nErrors\nReading stops, and returns no data, in any of these cases:\n\n\n\n\n\n\n\nProblem\nReason to stop\n\n\n\n\nA column is unknown, missing or repeated\nBTS has changed the table, and the schema must be reviewed\n\n\nA value does not fit its type\nIt would become a missing value without notice\n\n\nA line has too few or too many fields\nThe file is damaged, or its format has changed\n\n\nThe number of rows is not the one in the manifest\nThe file is not the one that was checked when it was downloaded\n\n\n\nReading does not correct, select or rename anything. The result has all the named columns with their original names.\n\n\nExample\n\nsource(\"R/download.R\")\nsource(\"R/read.R\")\ncfg &lt;- config::get(file = \"config.yml\")\nflights &lt;- read_month(year = 2025, month = 1, cfg)",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "01-data-acquisition.html#result",
+    "href": "01-data-acquisition.html#result",
+    "title": "Data acquisition and reading",
+    "section": "Result",
+    "text": "Result\nAll the months were read without errors:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nMonth\nRows read\nRows in manifest\nColumns\nDays\nCarriers\nAirports\n\n\n\n\n2025-01\n539,747\n539,747\n109\n31\n14\n329\n\n\n2025-02\n504,884\n504,884\n109\n28\n14\n330\n\n\n2025-03\n600,872\n600,872\n109\n31\n14\n332\n\n\n2025-04\n583,950\n583,950\n109\n30\n14\n332\n\n\n2025-05\n605,648\n605,648\n109\n31\n14\n338\n\n\n2025-06\n611,575\n611,575\n109\n30\n14\n345\n\n\n2025-07\n631,428\n631,428\n109\n31\n14\n345\n\n\n2025-08\n602,378\n602,378\n109\n31\n14\n348\n\n\n2025-09\n562,439\n562,439\n109\n30\n14\n345\n\n\n2025-10\n605,844\n605,844\n109\n31\n14\n346\n\n\n2025-11\n570,550\n570,550\n109\n30\n14\n340\n\n\n2025-12\n582,304\n582,304\n109\n31\n14\n343\n\n\n\n\n\n\nCarriers\nThese are the airlines that reported flights in each year. The set changes over time, so a change in the number of flights is not necessarily a change in traffic.\n\n\n\n\n\nYear\nCode\nCarrier\nFlights\n\n\n\n\n2025\nWN\nSouthwest Airlines Co.\n1,391,885\n\n\n2025\nDL\nDelta Air Lines Inc.\n1,026,332\n\n\n2025\nAA\nAmerican Airlines Inc.\n973,653\n\n\n2025\nOO\nSkyWest Airlines Inc.\n839,821\n\n\n2025\nUA\nUnited Air Lines Inc.\n795,271\n\n\n2025\nYX\nRepublic Airline\n346,036\n\n\n2025\nMQ\nEnvoy Air\n299,322\n\n\n2025\nOH\nPSA Airlines Inc.\n248,735\n\n\n2025\nAS\nAlaska Airlines Inc.\n245,588\n\n\n2025\nB6\nJetBlue Airways\n231,413\n\n\n2025\nF9\nFrontier Airlines Inc.\n198,065\n\n\n2025\nNK\nSpirit Air Lines\n194,515\n\n\n2025\nG4\nAllegiant Air\n130,899\n\n\n2025\nHA\nHawaiian Airlines Inc.\n80,084\n\n\n\n\n\n\n\nMissing values\nOf the 109 columns, 37 have no missing values and 16 are completely empty. Most missing values are not errors: a cancelled flight has no arrival time, and the causes of a delay are given only if the flight arrived 15 minutes late or more.\nThe table shows the columns kept in the clean dataset that have missing values, except those about diversion airports:\n\n\n\n\n\nColumn\nMissing\n% of flights\n\n\n\n\nCRSElapsedTime\n2\n&lt; 0.01\n\n\nTail_Number\n12,501\n0.18\n\n\nDepTime\n98,170\n1.40\n\n\nDepDelay\n98,591\n1.41\n\n\nDepDel15\n98,591\n1.41\n\n\nTaxiOut\n102,183\n1.46\n\n\nWheelsOff\n102,183\n1.46\n\n\nWheelsOn\n104,608\n1.49\n\n\nTaxiIn\n104,608\n1.49\n\n\nArrTime\n104,608\n1.49\n\n\nArrDelay\n122,135\n1.74\n\n\nArrDel15\n122,135\n1.74\n\n\nActualElapsedTime\n122,135\n1.74\n\n\nAirTime\n122,135\n1.74\n\n\nCarrierDelay\n5,466,981\n78.08\n\n\nWeatherDelay\n5,466,981\n78.08\n\n\nNASDelay\n5,466,981\n78.08\n\n\nSecurityDelay\n5,466,981\n78.08\n\n\nLateAircraftDelay\n5,466,981\n78.08\n\n\nCancellationCode\n6,898,743\n98.53\n\n\nFirstDepTime\n6,947,107\n99.22\n\n\nTotalAddGTime\n6,947,122\n99.22\n\n\nLongestAddGTime\n6,947,124\n99.22",
+    "crumbs": [
+      "Data acquisition and reading"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "U.S. flight delays: a clean, documented dataset",
+    "section": "",
+    "text": "bts-ontime-r is a set of R scripts that download, clean and check the Reporting Carrier On-Time Performance data of the U.S. Bureau of Transportation Statistics (BTS). This site documents how the data are processed and what the result contains.\nThe dataset has 7,001,619 domestic flights of 14 airlines between 352 airports, described in 67 columns. It covers 12 months (years: 2025).",
+    "crumbs": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#documentation",
+    "href": "index.html#documentation",
+    "title": "U.S. flight delays: a clean, documented dataset",
+    "section": "Documentation",
+    "text": "Documentation\n\nData acquisition and reading: where the files come from, how they are downloaded and read, and how to tell if BTS has changed them.\nData cleaning: each cleaning decision, with its evidence and the number of flights affected.\nData dictionary: the meaning, type and unit of every column.\nData quality: comparison with the totals published by BTS, missing values, and advice for using the data.\n\nNo flight is removed and no value published by BTS is changed. Doubtful values are marked in separate columns.",
+    "crumbs": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#get-the-data",
+    "href": "index.html#get-the-data",
+    "title": "U.S. flight delays: a clean, documented dataset",
+    "section": "Get the data",
+    "text": "Get the data\nThe dataset is not stored in the repository, because it is large and can be generated again. The instructions explain how to do it with R.",
+    "crumbs": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#source-citation-and-license",
+    "href": "index.html#source-citation-and-license",
+    "title": "U.S. flight delays: a clean, documented dataset",
+    "section": "Source, citation and license",
+    "text": "Source, citation and license\nThe data are published by the Bureau of Transportation Statistics, U.S. Department of Transportation. This project is not affiliated with or endorsed by BTS.\nTo cite this work, use the “Cite this repository” option on GitHub, and cite BTS as the source of the data as well. The code has an MIT license, and the text a CC BY 4.0 license.",
+    "crumbs": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html",
+    "href": "03-data-dictionary.html",
+    "title": "Data dictionary",
+    "section": "",
+    "text": "This page describes the 67 columns of the clean dataset, in which each row is a scheduled flight. Of them, 55 come from the 109 columns published by BTS, and 12 are added when cleaning. The remaining 54 are not kept.\nThe tables are generated from metadata/schema.csv and metadata/derived_columns.csv, the same files that the code uses to clean and validate the data. The definitions are based on those of BTS.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#how-to-read-the-columns",
+    "href": "03-data-dictionary.html#how-to-read-the-columns",
+    "title": "Data dictionary",
+    "section": "How to read the columns",
+    "text": "How to read the columns\n\nLocal times are text in the form hhmm, in the time zone of the airport where the event takes place. 2400 is midnight at the end of the day. They have no date: an arrival, or a very late departure, can fall on a day after flight_date.\nUTC times end in _utc and include the date. Use them to order flights or to compute intervals.\nDelays are in minutes, and negative if the flight was early.\nMissing values mean that the value does not exist, does not apply or, rarely, was not reported. They must not be read as 0. Data quality shows how many there are in the main columns.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#flight",
+    "href": "03-data-dictionary.html#flight",
+    "title": "Data dictionary",
+    "section": "Flight",
+    "text": "Flight\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\nflight_date\nScheduled departure date, local to the origin airport\ndate\n\nFlightDate\n\n\ncarrier\nUnique carrier code assigned by BTS. A code used by several carriers over time has a numeric suffix for the earlier ones, so it can be used across years\ncharacter\n\nReporting_Airline\n\n\ncarrier_dot_id\nNumber assigned by US DOT to identify a carrier, whatever its code or name\ninteger\n\nDOT_ID_Reporting_Airline\n\n\nflight_number\nFlight number\ninteger\n\nFlight_Number_Reporting_Airline\n\n\ntail_number\nTail number of the aircraft\ncharacter\n\nTail_Number\n\n\norigin_airport_id\nOrigin airport: number assigned by US DOT that identifies an airport over time. Use it to compare years\ninteger\n\nOriginAirportID\n\n\norigin\nOrigin airport code; codes can be reused over time\ncharacter\n\nOrigin\n\n\ndest_airport_id\nDestination airport: number assigned by US DOT that identifies an airport over time. Use it to compare years\ninteger\n\nDestAirportID\n\n\ndest\nDestination airport code; codes can be reused over time\ncharacter\n\nDest\n\n\ndistance\nDistance between the origin and destination airports\ninteger\nmiles\nDistance\n\n\nyear\nYear of the flight date; partition key of the clean dataset\ninteger\n\nYear\n\n\nmonth\nMonth of the flight date (1-12); partition key of the clean dataset\ninteger\n\nMonth\n\n\n\n\n\nThe key of a flight is flight_date, carrier, flight_number, origin_airport_id, dest_airport_id and sched_dep_time. year and month are not inside the Parquet files but in the names of their folders: arrow::open_dataset() adds them, and reading a single file does not.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#status",
+    "href": "03-data-dictionary.html#status",
+    "title": "Data dictionary",
+    "section": "Status",
+    "text": "Status\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nBTS name\n\n\n\n\nstatus\nOutcome of the flight, from Cancelled and Diverted: completed, cancelled or diverted\ncharacter\nadded\n\n\ncancellation_code\nReason for cancellation: A = carrier, B = weather, C = National Air System, D = security\ncharacter\nCancellationCode",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#departure",
+    "href": "03-data-dictionary.html#departure",
+    "title": "Data dictionary",
+    "section": "Departure",
+    "text": "Departure\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\nsched_dep_time\nScheduled departure time at the origin airport\ncharacter\nhhmm, local time\nCRSDepTime\n\n\ndep_time\nActual departure time at the origin airport\ncharacter\nhhmm, local time\nDepTime\n\n\ndep_delay\nActual minus scheduled departure time. Negative if early\ninteger\nminutes\nDepDelay\n\n\ndep_del15\nDid the flight have a departure delay of 15 minutes or more?\nlogical\n\nDepDel15\n\n\ntaxi_out\nTime from gate departure to wheels off\ninteger\nminutes\nTaxiOut\n\n\nwheels_off\nTake-off time at the origin airport\ncharacter\nhhmm, local time\nWheelsOff\n\n\nsched_dep_utc\nScheduled departure: flight_date and sched_dep_time in the time zone of the origin\ndatetime\nUTC\nadded\n\n\ndep_utc\nActual departure: sched_dep_utc plus dep_delay, less 1440 minutes if flag_day_shift\ndatetime\nUTC\nadded",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#arrival",
+    "href": "03-data-dictionary.html#arrival",
+    "title": "Data dictionary",
+    "section": "Arrival",
+    "text": "Arrival\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\nwheels_on\nLanding time at the destination airport\ncharacter\nhhmm, local time\nWheelsOn\n\n\ntaxi_in\nTime from wheels on to gate arrival\ninteger\nminutes\nTaxiIn\n\n\nsched_arr_time\nScheduled arrival time at the destination airport\ncharacter\nhhmm, local time\nCRSArrTime\n\n\narr_time\nActual arrival time at the destination airport\ncharacter\nhhmm, local time\nArrTime\n\n\narr_delay\nActual minus scheduled arrival time. Negative if early\ninteger\nminutes\nArrDelay\n\n\narr_del15\nDid the flight have an arrival delay of 15 minutes or more?\nlogical\n\nArrDel15\n\n\nsched_arr_utc\nScheduled arrival: sched_dep_utc plus sched_elapsed_time\ndatetime\nUTC\nadded\n\n\narr_utc\nActual arrival: dep_utc plus actual_elapsed_time, or div_actual_elapsed_time for a diverted flight that reached its destination\ndatetime\nUTC\nadded\n\n\n\n\n\nFor diverted flights, wheels_on, arr_time and arr_utc are filled only if the flight reached its destination. Their arrival delay is in div_arr_delay.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#duration",
+    "href": "03-data-dictionary.html#duration",
+    "title": "Data dictionary",
+    "section": "Duration",
+    "text": "Duration\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\nsched_elapsed_time\nScheduled gate-to-gate time\ninteger\nminutes\nCRSElapsedTime\n\n\nactual_elapsed_time\nActual gate-to-gate time. Missing for all diverted flights\ninteger\nminutes\nActualElapsedTime\n\n\nair_time\nTime from wheels off to wheels on\ninteger\nminutes\nAirTime\n\n\n\n\n\nactual_elapsed_time is the sum of taxi_out, air_time and taxi_in. Diverted flights that reached their destination have div_actual_elapsed_time instead.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#causes-of-delay",
+    "href": "03-data-dictionary.html#causes-of-delay",
+    "title": "Data dictionary",
+    "section": "Causes of delay",
+    "text": "Causes of delay\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\ncarrier_delay\nArrival delay attributed to the carrier. Missing if the arrival delay is under 15 minutes\ninteger\nminutes\nCarrierDelay\n\n\nweather_delay\nArrival delay attributed to extreme weather. Other weather delay is in nas_delay. Missing if the arrival delay is under 15 minutes\ninteger\nminutes\nWeatherDelay\n\n\nnas_delay\nArrival delay attributed to the National Air System. Missing if the arrival delay is under 15 minutes\ninteger\nminutes\nNASDelay\n\n\nsecurity_delay\nArrival delay attributed to security. Missing if the arrival delay is under 15 minutes\ninteger\nminutes\nSecurityDelay\n\n\nlate_aircraft_delay\nArrival delay attributed to the late arrival of the aircraft on its previous flight. Missing if the arrival delay is under 15 minutes\ninteger\nminutes\nLateAircraftDelay\n\n\n\n\n\nThe five causes are filled only for flights with arr_del15, and add up to arr_delay. The exceptions have flag_no_cause.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#return-to-the-gate",
+    "href": "03-data-dictionary.html#return-to-the-gate",
+    "title": "Data dictionary",
+    "section": "Return to the gate",
+    "text": "Return to the gate\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\nfirst_dep_time\nFirst gate departure time at the origin airport. Only for flights that returned to the gate or were cancelled after leaving it\ncharacter\nhhmm, local time\nFirstDepTime\n\n\ntotal_add_ground_time\nTotal ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it\ninteger\nminutes\nTotalAddGTime\n\n\nlongest_add_ground_time\nLongest ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it\ninteger\nminutes\nLongestAddGTime\n\n\n\n\n\nIf a flight returned to the gate and left again, dep_time is the time of its last departure and first_dep_time that of the first one.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#diversions",
+    "href": "03-data-dictionary.html#diversions",
+    "title": "Data dictionary",
+    "section": "Diversions",
+    "text": "Diversions\n\n\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\nUnit\nBTS name\n\n\n\n\ndiv_airport_landings\nNumber of landings at diversion airports. The value 9 is a code, not a count\ninteger\nlandings\nDivAirportLandings\n\n\ndiv_reached_dest\nDid the diverted flight reach its scheduled destination? Missing if the flight was not diverted\nlogical\n\nDivReachedDest\n\n\ndiv_actual_elapsed_time\nActual gate-to-gate time of a diverted flight that reached its scheduled destination\ninteger\nminutes\nDivActualElapsedTime\n\n\ndiv_arr_delay\nActual minus scheduled arrival time of a diverted flight that reached its scheduled destination\ninteger\nminutes\nDivArrDelay\n\n\ndiv_distance\nDistance from the scheduled destination to the last diversion airport; 0 if the flight reached its destination\ninteger\nmiles\nDivDistance\n\n\ndiv1_airport\nDiversion airport 1: airport code\ncharacter\n\nDiv1Airport\n\n\ndiv1_airport_id\nDiversion airport 1: number assigned by US DOT that identifies an airport over time\ninteger\n\nDiv1AirportID\n\n\ndiv1_wheels_on\nDiversion airport 1: landing time\ncharacter\nhhmm, local time\nDiv1WheelsOn\n\n\ndiv1_total_ground_time\nDiversion airport 1: total ground time away from the gate\ninteger\nminutes\nDiv1TotalGTime\n\n\ndiv1_longest_ground_time\nDiversion airport 1: longest ground time away from the gate\ninteger\nminutes\nDiv1LongestGTime\n\n\ndiv1_wheels_off\nDiversion airport 1: take-off time\ncharacter\nhhmm, local time\nDiv1WheelsOff\n\n\ndiv1_tail_number\nDiversion airport 1: tail number of the aircraft that left the airport\ncharacter\n\nDiv1TailNum\n\n\ndiv2_airport\nDiversion airport 2: airport code\ncharacter\n\nDiv2Airport\n\n\ndiv2_airport_id\nDiversion airport 2: number assigned by US DOT that identifies an airport over time\ninteger\n\nDiv2AirportID\n\n\ndiv2_wheels_on\nDiversion airport 2: landing time\ncharacter\nhhmm, local time\nDiv2WheelsOn\n\n\ndiv2_total_ground_time\nDiversion airport 2: total ground time away from the gate\ninteger\nminutes\nDiv2TotalGTime\n\n\ndiv2_longest_ground_time\nDiversion airport 2: longest ground time away from the gate\ninteger\nminutes\nDiv2LongestGTime\n\n\ndiv2_wheels_off\nDiversion airport 2: take-off time\ncharacter\nhhmm, local time\nDiv2WheelsOff\n\n\ndiv2_tail_number\nDiversion airport 2: tail number of the aircraft that left the airport\ncharacter\n\nDiv2TailNum\n\n\n\n\n\nThe value 9 of div_airport_landings marks flights that landed at another airport, nearly always the origin, but are not counted as diverted. These flights have flag_air_return, and the columns of diversion airport 1 are filled for them too.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#flags",
+    "href": "03-data-dictionary.html#flags",
+    "title": "Data dictionary",
+    "section": "Flags",
+    "text": "Flags\n\n\n\n\n\n\n\n\n\n\nColumn\nDescription\nType\n\n\n\n\nflag_day_shift\nWas the reported delay counted from the start of the day, one day too much, because the departure was scheduled at 2400?\nlogical\n\n\nflag_dst\nIs the scheduled departure a local time repeated or skipped when clocks change?\nlogical\n\n\nflag_schedule\nIs the schedule inconsistent? The scheduled elapsed time is missing, is under 15 minutes or disagrees with the scheduled arrival time\nlogical\n\n\nflag_clock\nDo the actual clock times disagree with the delay or the elapsed time, or is the elapsed time negative?\nlogical\n\n\nflag_air_return\nDid the flight land at a diversion airport, nearly always the origin, without being counted as diverted? If it was completed, air_time includes time on the ground\nlogical\n\n\nflag_no_cause\nIs the arrival delay of 15 minutes or more, with the five causes at 0?\nlogical\n\n\nflag_speed\nIs the average speed, distance over air_time, above 700 mph?\nlogical\n\n\n\n\n\nFlags mark doubtful values, which are kept as published. They are never missing. The decision log gives the evidence for each one.",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#reference-tables",
+    "href": "03-data-dictionary.html#reference-tables",
+    "title": "Data dictionary",
+    "section": "Reference tables",
+    "text": "Reference tables\nThese tables are in data/reference/. They hold the airports and carriers that appear in the dataset.\n\nAirports\n352 airports. Join them by airport_id with origin_airport_id, dest_airport_id, div1_airport_id or div2_airport_id, and not by code, because codes change.\n\n\n\n\n\n\n\n\n\nColumn\nDescription\n\n\n\n\nairport_id\nNumber assigned by US DOT that identifies an airport over time\n\n\nlatest_code\nLatest airport code; it can differ from the one in use on the date of a flight\n\n\nname\nName\n\n\ncity_name\nCity\n\n\nstate\nState code\n\n\nstate_fips\nState FIPS code, with leading zero\n\n\nstate_name\nState name\n\n\nwac\nWorld area code\n\n\ncity_market_id\nNumber assigned by US DOT to the city market, which groups airports serving the same area\n\n\nlatitude\nLatitude, in decimal degrees\n\n\nlongitude\nLongitude, in decimal degrees; negative to the west\n\n\ntime_zone\nIANA name of the time zone\n\n\n\n\n\n\n\nCarriers\nJoin them by carrier. They are the airlines that operated the flights, which are not always the brands that sold them.\n\n\n\n\n\ncarrier\ncarrier_dot_id\nname\n\n\n\n\nAA\n19805\nAmerican Airlines Inc.\n\n\nAS\n19930\nAlaska Airlines Inc.\n\n\nB6\n20409\nJetBlue Airways\n\n\nDL\n19790\nDelta Air Lines Inc.\n\n\nF9\n20436\nFrontier Airlines Inc.\n\n\nG4\n20368\nAllegiant Air\n\n\nHA\n19690\nHawaiian Airlines Inc.\n\n\nMQ\n20398\nEnvoy Air\n\n\nNK\n20416\nSpirit Air Lines\n\n\nOH\n20397\nPSA Airlines Inc.\n\n\nOO\n20304\nSkyWest Airlines Inc.\n\n\nUA\n19977\nUnited Air Lines Inc.\n\n\nWN\n19393\nSouthwest Airlines Co.\n\n\nYX\n20452\nRepublic Airline\n\n\n\n\n\n\n\nCancellation codes\n\n\n\n\n\ncancellation_code\ndescription\n\n\n\n\nA\nCarrier\n\n\nB\nWeather\n\n\nC\nNational Air System\n\n\nD\nSecurity",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "03-data-dictionary.html#columns-not-kept",
+    "href": "03-data-dictionary.html#columns-not-kept",
+    "title": "Data dictionary",
+    "section": "Columns not kept",
+    "text": "Columns not kept\nThese columns published by BTS are not in the clean dataset. They can be recovered from the raw files.\n\n\n\n\n\n\n\n\n\n\nBTS name\nDescription\nReason\n\n\n\n\nQuarter\nQuarter of the flight date (1-4)\nDerived from FlightDate\n\n\nDayofMonth\nDay of the month of the flight date\nDerived from FlightDate\n\n\nDayOfWeek\nDay of the week of the flight date (1 = Monday, 7 = Sunday)\nDerived from FlightDate\n\n\nIATA_CODE_Reporting_Airline\nIATA code of the carrier; not unique over time\nIdentifies the carrier less reliably than carrier and carrier_dot_id\n\n\nOriginAirportSeqID\nOrigin airport: number assigned by US DOT that identifies an airport at a given point in time\nIdentifies a dated version of the airport attributes: origin_airport_id and flight_date lead to it\n\n\nOriginCityMarketID\nOrigin airport: number assigned by US DOT to the city market, which groups airports serving the same area\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nOriginCityName\nOrigin airport: city name\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nOriginState\nOrigin airport: state code\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nOriginStateFips\nOrigin airport: state FIPS code, with leading zero\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nOriginStateName\nOrigin airport: state name\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nOriginWac\nOrigin airport: world area code\nAttribute of the airport: use the airports reference table with origin_airport_id\n\n\nDestAirportSeqID\nDestination airport: number assigned by US DOT that identifies an airport at a given point in time\nIdentifies a dated version of the airport attributes: dest_airport_id and flight_date lead to it\n\n\nDestCityMarketID\nDestination airport: number assigned by US DOT to the city market, which groups airports serving the same area\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDestCityName\nDestination airport: city name\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDestState\nDestination airport: state code\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDestStateFips\nDestination airport: state FIPS code, with leading zero\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDestStateName\nDestination airport: state name\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDestWac\nDestination airport: world area code\nAttribute of the airport: use the airports reference table with dest_airport_id\n\n\nDepDelayMinutes\nDelay in departure, with early flights set to 0\nDerived from dep_delay\n\n\nDepartureDelayGroups\nDeparture delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)\nDerived from dep_delay\n\n\nDepTimeBlk\nHourly interval of the scheduled departure time\nDerived from sched_dep_time\n\n\nArrDelayMinutes\nDelay in arrival, with early flights set to 0\nDerived from arr_delay\n\n\nArrivalDelayGroups\nArrival delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)\nDerived from arr_delay\n\n\nArrTimeBlk\nHourly interval of the scheduled arrival time\nDerived from sched_arr_time\n\n\nCancelled\nWas the flight cancelled?\nRecoded, with Diverted, as status\n\n\nDiverted\nWas the flight diverted?\nRecoded, with Cancelled, as status\n\n\nFlights\nNumber of flights\nConstant: each row is one flight\n\n\nDistanceGroup\nDistance in 250-mile intervals, from 1 (under 250 miles) to 11 (2500 miles or more)\nDerived from distance\n\n\nDiv1AirportSeqID\nDiversion airport 1: number assigned by US DOT that identifies an airport at a given point in time\nIdentifies a dated version of the airport attributes: div1_airport_id and flight_date lead to it\n\n\nDiv2AirportSeqID\nDiversion airport 2: number assigned by US DOT that identifies an airport at a given point in time\nIdentifies a dated version of the airport attributes: div2_airport_id and flight_date lead to it\n\n\nDivNAirport\nDiversion airport N (3 to 5): airport code\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNAirportID\nDiversion airport N (3 to 5): number assigned by US DOT that identifies an airport over time\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNAirportSeqID\nDiversion airport N (3 to 5): number assigned by US DOT that identifies an airport at a given point in time\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNWheelsOn\nDiversion airport N (3 to 5): landing time\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNTotalGTime\nDiversion airport N (3 to 5): total ground time away from the gate\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNLongestGTime\nDiversion airport N (3 to 5): longest ground time away from the gate\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNWheelsOff\nDiversion airport N (3 to 5): take-off time\nThree or more diversion airports are very rare; div_airport_landings still counts the landings\n\n\nDivNTailNum\nDiversion airport N (3 to 5): tail number of the aircraft that left the airport\nThree or more diversion airports are very rare; div_airport_landings still counts the landings",
+    "crumbs": [
+      "Data dictionary"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html",
+    "href": "04-data-quality.html",
+    "title": "Data quality",
+    "section": "",
+    "text": "This page describes the quality of the clean dataset: whether it is complete, whether it agrees with the figures published by BTS, and what to bear in mind when using it. Its figures are computed when the page is rendered. They cover 12 months and 7,001,619 flights (years: 2025).",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#internal-checks",
+    "href": "04-data-quality.html#internal-checks",
+    "title": "Data quality",
+    "section": "Internal checks",
+    "text": "Internal checks\nEach month passed 14 checks before it was saved. Of the 168 results, 0 are failures. The checks are listed in Data cleaning.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#comparison-with-bts",
+    "href": "04-data-quality.html#comparison-with-bts",
+    "title": "Data quality",
+    "section": "Comparison with BTS",
+    "text": "Comparison with BTS\nBTS publishes monthly totals in On-Time Performance - Reporting Operating Carrier Flight Delays at a Glance. They refer to reporting carriers, like this dataset, and not to marketing carriers. The totals for all airports and carriers were copied by hand on 1 January 2027 to metadata/bts_published_totals.csv. To see them, open the monthly page of any year, choose the year and either arrivals or departures in its filters, and press Recalculate. To add a year to this comparison, add its rows to the file.\nThe table shows our figures minus those of BTS. 82 of the 84 figures compared are equal, and the largest difference is of 1 flight.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nMonth\nFlights\nCancelled\nDiverted\nArrivals on time\nArrivals delayed\nDepartures on time\nDepartures delayed\n\n\n\n\n2025-01\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-02\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-03\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-04\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-05\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-06\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-07\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-08\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-09\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-10\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-11\n0\n0\n0\n0\n0\n0\n0\n\n\n2025-12\n0\n0\n0\n0\n0\n+1\n-1\n\n\n\n\n\nTwo points about how flights are counted:\n\nOn time means, for BTS, every flight that is not delayed, cancelled or diverted. This includes 1 flight counted as completed that has no arrival, and so no value in arr_del15.\nDelayed departures do not include cancelled flights, although some of them have a departure delay because they were cancelled after leaving the gate.\n\nThe cause of any difference in the table is not known. The file and the published totals may have been computed from different versions of the data.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#flights-by-month",
+    "href": "04-data-quality.html#flights-by-month",
+    "title": "Data quality",
+    "section": "Flights by month",
+    "text": "Flights by month\n\n\n\n\n\n\n\n\n\n\n\n\n\nMonth\nFlights\nCancelled (%)\nDiverted (%)\nDepartures delayed (%)\nArrivals delayed (%)\n\n\n\n\n2025-01\n539,747\n3.02\n0.22\n17.68\n18.18\n\n\n2025-02\n504,884\n1.47\n0.20\n19.35\n20.42\n\n\n2025-03\n600,872\n1.15\n0.27\n18.93\n19.31\n\n\n2025-04\n583,950\n0.84\n0.22\n18.55\n19.45\n\n\n2025-05\n605,648\n1.05\n0.29\n22.26\n23.29\n\n\n2025-06\n611,575\n1.59\n0.39\n27.00\n27.70\n\n\n2025-07\n631,428\n2.45\n0.50\n27.86\n28.03\n\n\n2025-08\n602,378\n1.08\n0.36\n22.10\n22.23\n\n\n2025-09\n562,439\n0.51\n0.22\n16.41\n16.51\n\n\n2025-10\n605,844\n0.53\n0.18\n19.49\n20.18\n\n\n2025-11\n570,550\n2.49\n0.19\n19.40\n20.01\n\n\n2025-12\n582,304\n1.55\n0.24\n26.45\n26.29\n\n\n\n\n\nA flight is delayed if it departs or arrives 15 minutes late or more. Percentages are of all the flights scheduled.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#consistency-of-the-times",
+    "href": "04-data-quality.html#consistency-of-the-times",
+    "title": "Data quality",
+    "section": "Consistency of the times",
+    "text": "Consistency of the times\nUTC times are computed from delays and durations, and then compared with the local times reported by BTS. They disagree in very few flights:\n\n\n\nComparison\nFlights that disagree\n% of flights\n\n\n\n\nSchedule (flag_schedule)\n224\n0.0032\n\n\nActual times (flag_clock)\n157\n0.0022\n\n\n\nThis also supports the time zones assigned to the airports: a wrong one would affect nearly all the flights of the airport.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#missing-values-by-status",
+    "href": "04-data-quality.html#missing-values-by-status",
+    "title": "Data quality",
+    "section": "Missing values by status",
+    "text": "Missing values by status\n\n\n\n\n\nColumn\nCompleted (%)\nCancelled (%)\nDiverted (%)\n\n\n\n\ntail_number\n0\n12.15\n0\n\n\ndep_time\n0\n95.43\n0\n\n\ndep_delay\n0\n95.83\n0\n\n\nwheels_off\n0\n99.33\n0\n\n\narr_time\n&lt; 0.01\n100.00\n8.99\n\n\narr_delay\n&lt; 0.01\n100.00\n100.00\n\n\nactual_elapsed_time\n&lt; 0.01\n100.00\n100.00\n\n\nair_time\n&lt; 0.01\n100.00\n100.00\n\n\nsched_dep_utc\n0\n0\n0\n\n\nsched_arr_utc\n0\n&lt; 0.01\n0\n\n\ndep_utc\n0\n95.83\n0\n\n\narr_utc\n&lt; 0.01\n100.00\n8.99\n\n\n\n\n\nThe missing values of cancelled and diverted flights are part of the data, not errors:\n\nCancelled flights have actual times only if they left the gate before they were cancelled.\nDiverted flights never have arr_delay, actual_elapsed_time or air_time. If they reached their destination, use div_arr_delay and div_actual_elapsed_time. arr_utc already takes them into account.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#flags-by-carrier",
+    "href": "04-data-quality.html#flags-by-carrier",
+    "title": "Data quality",
+    "section": "Flags by carrier",
+    "text": "Flags by carrier\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCarrier\nFlights\nday shift\ndst\nschedule\nclock\nair return\nno cause\nspeed\n\n\n\n\nSouthwest Airlines Co.\n1,391,885\n0\n0\n33\n34\n86\n14\n10\n\n\nDelta Air Lines Inc.\n1,026,332\n0\n1\n69\n56\n48\n0\n3\n\n\nAmerican Airlines Inc.\n973,653\n0\n1\n1\n22\n66\n0\n4\n\n\nSkyWest Airlines Inc.\n839,821\n1\n0\n6\n5\n239\n0\n0\n\n\nUnited Air Lines Inc.\n795,271\n0\n0\n1\n1\n39\n0\n0\n\n\nRepublic Airline\n346,036\n0\n0\n77\n1\n21\n0\n0\n\n\nEnvoy Air\n299,322\n0\n0\n1\n2\n50\n0\n0\n\n\nPSA Airlines Inc.\n248,735\n0\n0\n3\n5\n46\n0\n0\n\n\nAlaska Airlines Inc.\n245,588\n0\n0\n0\n7\n85\n0\n0\n\n\nJetBlue Airways\n231,413\n0\n0\n0\n4\n6\n0\n0\n\n\nFrontier Airlines Inc.\n198,065\n0\n0\n3\n12\n0\n0\n4\n\n\nSpirit Air Lines\n194,515\n0\n2\n25\n5\n2\n0\n3\n\n\nAllegiant Air\n130,899\n0\n0\n0\n2\n11\n0\n0\n\n\nHawaiian Airlines Inc.\n80,084\n0\n0\n5\n1\n11\n0\n0\n\n\n\n\n\nEach column is a flag_* column. In all, 1,033 flights have at least one flag, 0.015% of the total.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#range-of-the-main-variables",
+    "href": "04-data-quality.html#range-of-the-main-variables",
+    "title": "Data quality",
+    "section": "Range of the main variables",
+    "text": "Range of the main variables\n\n\n\n\n\nColumn\nUnit\nMinimum\n1%\nMedian\n99%\nMaximum\n\n\n\n\ndep_delay\nminutes\n-115\n-15\n-2\n224\n4,352\n\n\narr_delay\nminutes\n-128\n-37\n-6\n225\n4,336\n\n\ntaxi_out\nminutes\n1\n7\n16\n61\n379\n\n\ntaxi_in\nminutes\n1\n2\n7\n38\n346\n\n\nair_time\nminutes\n7\n24\n100\n336\n953\n\n\ndistance\nmiles\n31\n100\n693\n2,614\n5,095\n\n\n\n\n\nOnly completed flights are included. The extreme values are kept: long delays are possible, and the flights with an impossible speed have flag_speed.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "04-data-quality.html#before-using-the-data",
+    "href": "04-data-quality.html#before-using-the-data",
+    "title": "Data quality",
+    "section": "Before using the data",
+    "text": "Before using the data\n\nCoverage. The dataset has the domestic flights of the airlines that report to BTS. It is not all the air traffic of the country, and the set of airlines changes between years.\nDelays are relative to the schedule. A flight can arrive on time after a late departure if its scheduled duration is generous.\nCauses of delay. They are given only for arrivals 15 minutes late or more. weather_delay covers extreme weather only: other weather is included in nas_delay.\nCancelled and diverted flights have no arrival delay. An average of arr_delay leaves them out, so it is better to report their number as well.\nTime in the air. Leave out the flights with flag_air_return, whose air_time can include time on the ground.\nAirports. Join them by airport_id, because codes change.",
+    "crumbs": [
+      "Data quality"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html",
+    "href": "02-data-cleaning.html",
+    "title": "Data cleaning",
+    "section": "",
+    "text": "This page explains how the monthly files of BTS become the clean dataset, and why. Its figures are computed from the data when the page is rendered. They cover 12 months and 7,001,619 flights (years: 2025).",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#principles",
+    "href": "02-data-cleaning.html#principles",
+    "title": "Data cleaning",
+    "section": "Principles",
+    "text": "Principles\n\nNo row is removed. Cancelled and diverted flights stay in the dataset, and their missing times are not imputed.\nNo value reported by BTS is changed. Columns are renamed and take their final type, but a doubtful value stays as published.\nDoubtful values are marked in logical columns whose names start with flag_.\nCorrections affect only the columns derived here, such as the UTC times.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#steps",
+    "href": "02-data-cleaning.html#steps",
+    "title": "Data cleaning",
+    "section": "Steps",
+    "text": "Steps\nFor each month, clean_month() in R/clean.R:\n\nselects, renames and converts the columns as metadata/schema.csv says;\nreplaces Cancelled and Diverted with one column, status;\nadds the scheduled and actual times in UTC;\nadds the flags.\n\nscripts/03_clean.R then validates the month and saves it as a Parquet file in data/processed/flights/. A month that fails a check is not saved.\nThe columns added are described in metadata/derived_columns.csv.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#selection-of-columns",
+    "href": "02-data-cleaning.html#selection-of-columns",
+    "title": "Data cleaning",
+    "section": "Selection of columns",
+    "text": "Selection of columns\nOf the 109 columns published by BTS, 55 are kept. The reason for dropping each of the others is in the drop_reason column of metadata/schema.csv. They can be derived from other columns, are attributes of the airport found in the reference table, or refer to the third and later diversion airports, which affect 5 flights.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#times-in-utc",
+    "href": "02-data-cleaning.html#times-in-utc",
+    "title": "Data cleaning",
+    "section": "Times in UTC",
+    "text": "Times in UTC\nBTS gives clock times in the local time of each airport, without a date of arrival. UTC times are therefore built by adding durations to the scheduled departure, and not by pasting the flight date onto each clock time:\n\n\n\n\n\n\n\nColumn\nCalculation\n\n\n\n\nsched_dep_utc\nflight_date and sched_dep_time, in the time zone of the origin\n\n\nsched_arr_utc\nsched_dep_utc + sched_elapsed_time\n\n\ndep_utc\nsched_dep_utc + dep_delay\n\n\narr_utc\ndep_utc + actual_elapsed_time, or div_actual_elapsed_time for diverted flights\n\n\n\nThe results are converted back to local time and compared with the clock times reported by BTS. Rules 4 and 6 deal with the differences.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#decision-log",
+    "href": "02-data-cleaning.html#decision-log",
+    "title": "Data cleaning",
+    "section": "Decision log",
+    "text": "Decision log\n\n1. Delay counted from the wrong day (flag_day_shift)\n\nIssue: a departure scheduled at 2400, the end of the day, can have a delay counted from the start of that day. The delay then has 1440 minutes too many.\nEvidence: the flight OO 6512 from Des Moines on 24 July 2025 has a reported delay of 1452 minutes. The other flights of the aircraft show that it landed there at 22:08 that day and left at 00:12, so the delay was 12 minutes.\nDecision: if the departure is scheduled at 2400 and the delay is 1440 minutes or more, subtract 1440 minutes when computing dep_utc and arr_utc. The reported delays are kept.\nFlights affected: 1.\n\n\n\n2. Landing elsewhere without being diverted (flag_air_return)\n\nIssue: some flights have a diversion airport but are not counted as diverted. In nearly all of them div_airport_landings is 9, which is a code and not a count.\nEvidence: the diversion airport is the origin in 693 of them: the aircraft took off and came back. 694 were finally cancelled and 16 are counted as completed. In completed flights, air_time includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: 1.\nDecision: keep the status given by BTS and flag the flight. Do not use air_time in flagged flights.\nFlights affected: 710.\n\n\n\n3. Delay without a cause (flag_no_cause)\n\nIssue: the causes of a delay must add up to the arrival delay, but in some flights the five are 0.\nEvidence: of 1,534,638 flights with causes, 14 have all of them at 0. 14 of these also returned to the origin (rule 2).\nDecision: flag the flight. The 0 means that the cause was not reported, but it is kept. The delay is not shared out among causes.\nFlights affected: 14.\n\n\n\n4. Inconsistent schedule (flag_schedule)\n\nIssue: the scheduled departure plus the scheduled elapsed time does not always give the scheduled arrival time.\nEvidence: this includes 2 flights without a scheduled elapsed time and 10 in which it is under 15 minutes or negative. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.\nDecision: flag the flight and do not correct it. sched_arr_utc is missing if there is no scheduled elapsed time.\nFlights affected: 224.\n\n\n\n5. Repeated or skipped hour (flag_dst)\n\nIssue: when clocks go back, a local time occurs twice. When they go forward, an hour does not exist.\nEvidence: the scheduled departure of 4 flights is in one of these hours.\nDecision: for a repeated time, take the instant that agrees with the scheduled arrival. If both or neither agree, take the first. A time that does not exist is read with the offset in force before the change. Flag the flight in all cases.\nFlights affected: 4.\n\n\n\n6. Clock times that disagree with the delay (flag_clock)\n\nIssue: the departure or arrival computed in UTC does not always match the clock time reported.\nEvidence: 58 of the 157 flights were on dates close to a change of clocks, which suggests that the delay was computed without taking it into account.\nDecision: flag the flight and do not correct it, because the wrong field is not known.\nFlights affected: 157, including those of rule 7.\n\n\n\n7. Negative elapsed time (flag_clock)\n\nIssue: a diverted flight cannot arrive before it leaves.\nEvidence: div_actual_elapsed_time is negative in 1 flight.\nDecision: leave arr_utc missing and flag the flight.\nFlights affected: 1.\n\n\n\n8. Impossible speed (flag_speed)\n\nIssue: in some flights the distance and the air time give a speed that an airliner cannot reach.\nEvidence: 24 flights exceed an average of 700 mph.\nDecision: flag the flight and do not correct it.\nFlights affected: 24.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#unusual-values-left-as-they-are",
+    "href": "02-data-cleaning.html#unusual-values-left-as-they-are",
+    "title": "Data cleaning",
+    "section": "Unusual values left as they are",
+    "text": "Unusual values left as they are\nThese values are possible, so they have no flag:\n\nDelays of more than 24 hours: 637 departures and 643 arrivals.\nNo tail number: 12,501 flights, of which 12,501 were cancelled.\nA departure time but no departure delay: 421 flights, of which 421 were cancelled. The delay is not computed.\nActual times at 2400: this is midnight.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#validation",
+    "href": "02-data-cleaning.html#validation",
+    "title": "Data cleaning",
+    "section": "Validation",
+    "text": "Validation\nEach month must pass these checks before it is saved. The results are in metadata/validation_results.csv.\n\n\n\n\n\n\n\n\n\n\nCheck\nMonths passed\nMonths checked\n\n\n\n\nColumns and types are the documented ones\n12\n12\n\n\nRows are those of the raw file\n12\n12\n\n\nDates are in the month of the file\n12\n12\n\n\nEvery day of the month is present\n12\n12\n\n\nThe key of each flight is unique\n12\n12\n\n\nStatus is a known value\n12\n12\n\n\nOnly cancelled flights have a cancellation code\n12\n12\n\n\nDelay indicators agree with the delays\n12\n12\n\n\nCauses are given only for flights 15 minutes late or more\n12\n12\n\n\nCauses add up to the arrival delay, unless flagged\n12\n12\n\n\nEvery flight has a scheduled departure in UTC\n12\n12\n\n\nFlags are never missing\n12\n12\n\n\nNo airport has schedules that suggest a wrong time zone\n12\n12\n\n\nStatus agrees with the BTS indicators\n12\n12\n\n\n\n\n\nA wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The last but one check looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with flag_schedule.\nscripts/04_validate.R repeats the checks that do not need the raw files on the saved Parquet files.",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  },
+  {
+    "objectID": "02-data-cleaning.html#counts-by-month",
+    "href": "02-data-cleaning.html#counts-by-month",
+    "title": "Data cleaning",
+    "section": "Counts by month",
+    "text": "Counts by month\nFlights by status. No row is lost between the raw file and the clean data:\n\n\n\n\n\nMonth\nrows in\nrows out\ncompleted\ncancelled\ndiverted\n\n\n\n\n2025-01\n539,747\n539,747\n522,269\n16,312\n1,166\n\n\n2025-02\n504,884\n504,884\n496,476\n7,405\n1,003\n\n\n2025-03\n600,872\n600,872\n592,301\n6,923\n1,648\n\n\n2025-04\n583,950\n583,950\n577,730\n4,914\n1,306\n\n\n2025-05\n605,648\n605,648\n597,574\n6,344\n1,730\n\n\n2025-06\n611,575\n611,575\n599,472\n9,736\n2,367\n\n\n2025-07\n631,428\n631,428\n612,811\n15,473\n3,144\n\n\n2025-08\n602,378\n602,378\n593,733\n6,483\n2,162\n\n\n2025-09\n562,439\n562,439\n558,329\n2,886\n1,224\n\n\n2025-10\n605,844\n605,844\n601,570\n3,204\n1,070\n\n\n2025-11\n570,550\n570,550\n555,296\n14,195\n1,059\n\n\n2025-12\n582,304\n582,304\n571,924\n9,001\n1,379\n\n\n\n\n\nFlagged flights (each column is a flag_* column):\n\n\n\n\n\nMonth\nday shift\nair return\nno cause\nschedule\ndst\nclock\nspeed\n\n\n\n\n2025-01\n0\n86\n0\n9\n0\n10\n1\n\n\n2025-02\n0\n90\n0\n19\n0\n13\n0\n\n\n2025-03\n0\n64\n0\n46\n0\n26\n3\n\n\n2025-04\n0\n61\n0\n21\n0\n14\n1\n\n\n2025-05\n0\n52\n0\n8\n0\n5\n6\n\n\n2025-06\n0\n50\n0\n26\n0\n17\n1\n\n\n2025-07\n1\n72\n0\n18\n0\n10\n1\n\n\n2025-08\n0\n33\n0\n8\n0\n5\n1\n\n\n2025-09\n0\n13\n1\n13\n0\n4\n1\n\n\n2025-10\n0\n25\n2\n7\n0\n3\n2\n\n\n2025-11\n0\n51\n11\n40\n4\n46\n5\n\n\n2025-12\n0\n113\n0\n9\n0\n4\n2",
+    "crumbs": [
+      "Data cleaning"
+    ]
+  }
+]

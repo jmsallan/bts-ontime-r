@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data dictionary – bts-ontime-r</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ba8f7c244c1f50cbf6c6a3aa3874339a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating dictionary quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-data-dictionary.html">Data dictionary</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">bts-ontime-r</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/jmsallan/bts-ontime-r" title="Source code on GitHub" class="quarto-navigation-tool px-1" aria-label="Source code on GitHub"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-data-acquisition.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data acquisition and reading</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-data-cleaning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data cleaning</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-dictionary.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Data dictionary</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-data-quality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data quality</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#how-to-read-the-columns" id="toc-how-to-read-the-columns" class="nav-link active" data-scroll-target="#how-to-read-the-columns">How to read the columns</a></li>
+  <li><a href="#flight" id="toc-flight" class="nav-link" data-scroll-target="#flight">Flight</a></li>
+  <li><a href="#status" id="toc-status" class="nav-link" data-scroll-target="#status">Status</a></li>
+  <li><a href="#departure" id="toc-departure" class="nav-link" data-scroll-target="#departure">Departure</a></li>
+  <li><a href="#arrival" id="toc-arrival" class="nav-link" data-scroll-target="#arrival">Arrival</a></li>
+  <li><a href="#duration" id="toc-duration" class="nav-link" data-scroll-target="#duration">Duration</a></li>
+  <li><a href="#causes-of-delay" id="toc-causes-of-delay" class="nav-link" data-scroll-target="#causes-of-delay">Causes of delay</a></li>
+  <li><a href="#return-to-the-gate" id="toc-return-to-the-gate" class="nav-link" data-scroll-target="#return-to-the-gate">Return to the gate</a></li>
+  <li><a href="#diversions" id="toc-diversions" class="nav-link" data-scroll-target="#diversions">Diversions</a></li>
+  <li><a href="#flags" id="toc-flags" class="nav-link" data-scroll-target="#flags">Flags</a></li>
+  <li><a href="#reference-tables" id="toc-reference-tables" class="nav-link" data-scroll-target="#reference-tables">Reference tables</a>
+  <ul class="collapse">
+  <li><a href="#airports" id="toc-airports" class="nav-link" data-scroll-target="#airports">Airports</a></li>
+  <li><a href="#carriers" id="toc-carriers" class="nav-link" data-scroll-target="#carriers">Carriers</a></li>
+  <li><a href="#cancellation-codes" id="toc-cancellation-codes" class="nav-link" data-scroll-target="#cancellation-codes">Cancellation codes</a></li>
+  </ul></li>
+  <li><a href="#columns-not-kept" id="toc-columns-not-kept" class="nav-link" data-scroll-target="#columns-not-kept">Columns not kept</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/jmsallan/bts-ontime-r/blob/main/docs/03-data-dictionary.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jmsallan/bts-ontime-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data dictionary</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page describes the 67 columns of the clean dataset, in which each row is a scheduled flight. Of them, 55 come from the 109 columns published by BTS, and 12 are added when cleaning. The remaining 54 are <a href="#columns-not-kept">not kept</a>.</p>
+<p>The tables are generated from <code>metadata/schema.csv</code> and <code>metadata/derived_columns.csv</code>, the same files that the code uses to clean and validate the data. The definitions are based on those of <a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&amp;QO_fu146_anzr=b0-gvzr">BTS</a>.</p>
+<section id="how-to-read-the-columns" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-read-the-columns">How to read the columns</h2>
+<ul>
+<li><strong>Local times</strong> are text in the form <code>hhmm</code>, in the time zone of the airport where the event takes place. <code>2400</code> is midnight at the end of the day. They have no date: an arrival, or a very late departure, can fall on a day after <code>flight_date</code>.</li>
+<li><strong>UTC times</strong> end in <code>_utc</code> and include the date. Use them to order flights or to compute intervals.</li>
+<li><strong>Delays</strong> are in minutes, and negative if the flight was early.</li>
+<li><strong>Missing values</strong> mean that the value does not exist, does not apply or, rarely, was not reported. They must not be read as 0. <a href="./04-data-quality.html#missing-values-by-status">Data quality</a> shows how many there are in the main columns.</li>
+</ul>
+</section>
+<section id="flight" class="level2">
+<h2 class="anchored" data-anchor-id="flight">Flight</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 68%">
+<col style="width: 4%">
+<col style="width: 2%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>flight_date</code></td>
+<td style="text-align: left;">Scheduled departure date, local to the origin airport</td>
+<td style="text-align: left;">date</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>FlightDate</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>carrier</code></td>
+<td style="text-align: left;">Unique carrier code assigned by BTS. A code used by several carriers over time has a numeric suffix for the earlier ones, so it can be used across years</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Reporting_Airline</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>carrier_dot_id</code></td>
+<td style="text-align: left;">Number assigned by US DOT to identify a carrier, whatever its code or name</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>DOT_ID_Reporting_Airline</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>flight_number</code></td>
+<td style="text-align: left;">Flight number</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Flight_Number_Reporting_Airline</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>tail_number</code></td>
+<td style="text-align: left;">Tail number of the aircraft</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Tail_Number</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>origin_airport_id</code></td>
+<td style="text-align: left;">Origin airport: number assigned by US DOT that identifies an airport over time. Use it to compare years</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>OriginAirportID</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>origin</code></td>
+<td style="text-align: left;">Origin airport code; codes can be reused over time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Origin</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dest_airport_id</code></td>
+<td style="text-align: left;">Destination airport: number assigned by US DOT that identifies an airport over time. Use it to compare years</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>DestAirportID</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>dest</code></td>
+<td style="text-align: left;">Destination airport code; codes can be reused over time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Dest</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>distance</code></td>
+<td style="text-align: left;">Distance between the origin and destination airports</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">miles</td>
+<td style="text-align: left;"><code>Distance</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>year</code></td>
+<td style="text-align: left;">Year of the flight date; partition key of the clean dataset</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Year</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>month</code></td>
+<td style="text-align: left;">Month of the flight date (1-12); partition key of the clean dataset</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Month</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The key of a flight is <code>flight_date</code>, <code>carrier</code>, <code>flight_number</code>, <code>origin_airport_id</code>, <code>dest_airport_id</code> and <code>sched_dep_time</code>. <code>year</code> and <code>month</code> are not inside the Parquet files but in the names of their folders: <code>arrow::open_dataset()</code> adds them, and reading a single file does not.</p>
+</section>
+<section id="status" class="level2">
+<h2 class="anchored" data-anchor-id="status">Status</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 64%">
+<col style="width: 7%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>status</code></td>
+<td style="text-align: left;">Outcome of the flight, from Cancelled and Diverted: completed, cancelled or diverted</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"><em>added</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cancellation_code</code></td>
+<td style="text-align: left;">Reason for cancellation: A = carrier, B = weather, C = National Air System, D = security</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"><code>CancellationCode</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="departure" class="level2">
+<h2 class="anchored" data-anchor-id="departure">Departure</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 59%">
+<col style="width: 7%">
+<col style="width: 12%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>sched_dep_time</code></td>
+<td style="text-align: left;">Scheduled departure time at the origin airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>CRSDepTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dep_time</code></td>
+<td style="text-align: left;">Actual departure time at the origin airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>DepTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>dep_delay</code></td>
+<td style="text-align: left;">Actual minus scheduled departure time. Negative if early</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>DepDelay</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dep_del15</code></td>
+<td style="text-align: left;">Did the flight have a departure delay of 15 minutes or more?</td>
+<td style="text-align: left;">logical</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>DepDel15</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>taxi_out</code></td>
+<td style="text-align: left;">Time from gate departure to wheels off</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>TaxiOut</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>wheels_off</code></td>
+<td style="text-align: left;">Take-off time at the origin airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>WheelsOff</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sched_dep_utc</code></td>
+<td style="text-align: left;">Scheduled departure: flight_date and sched_dep_time in the time zone of the origin</td>
+<td style="text-align: left;">datetime</td>
+<td style="text-align: left;">UTC</td>
+<td style="text-align: left;"><em>added</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dep_utc</code></td>
+<td style="text-align: left;">Actual departure: sched_dep_utc plus dep_delay, less 1440 minutes if flag_day_shift</td>
+<td style="text-align: left;">datetime</td>
+<td style="text-align: left;">UTC</td>
+<td style="text-align: left;"><em>added</em></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="arrival" class="level2">
+<h2 class="anchored" data-anchor-id="arrival">Arrival</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 69%">
+<col style="width: 5%">
+<col style="width: 9%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>wheels_on</code></td>
+<td style="text-align: left;">Landing time at the destination airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>WheelsOn</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>taxi_in</code></td>
+<td style="text-align: left;">Time from wheels on to gate arrival</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>TaxiIn</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sched_arr_time</code></td>
+<td style="text-align: left;">Scheduled arrival time at the destination airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>CRSArrTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>arr_time</code></td>
+<td style="text-align: left;">Actual arrival time at the destination airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>ArrTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>arr_delay</code></td>
+<td style="text-align: left;">Actual minus scheduled arrival time. Negative if early</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>ArrDelay</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>arr_del15</code></td>
+<td style="text-align: left;">Did the flight have an arrival delay of 15 minutes or more?</td>
+<td style="text-align: left;">logical</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>ArrDel15</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sched_arr_utc</code></td>
+<td style="text-align: left;">Scheduled arrival: sched_dep_utc plus sched_elapsed_time</td>
+<td style="text-align: left;">datetime</td>
+<td style="text-align: left;">UTC</td>
+<td style="text-align: left;"><em>added</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>arr_utc</code></td>
+<td style="text-align: left;">Actual arrival: dep_utc plus actual_elapsed_time, or div_actual_elapsed_time for a diverted flight that reached its destination</td>
+<td style="text-align: left;">datetime</td>
+<td style="text-align: left;">UTC</td>
+<td style="text-align: left;"><em>added</em></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>For diverted flights, <code>wheels_on</code>, <code>arr_time</code> and <code>arr_utc</code> are filled only if the flight reached its destination. Their arrival delay is in <code>div_arr_delay</code>.</p>
+</section>
+<section id="duration" class="level2">
+<h2 class="anchored" data-anchor-id="duration">Duration</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 50%">
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>sched_elapsed_time</code></td>
+<td style="text-align: left;">Scheduled gate-to-gate time</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>CRSElapsedTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>actual_elapsed_time</code></td>
+<td style="text-align: left;">Actual gate-to-gate time. Missing for all diverted flights</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>ActualElapsedTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>air_time</code></td>
+<td style="text-align: left;">Time from wheels off to wheels on</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>AirTime</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><code>actual_elapsed_time</code> is the sum of <code>taxi_out</code>, <code>air_time</code> and <code>taxi_in</code>. Diverted flights that reached their destination have <code>div_actual_elapsed_time</code> instead.</p>
+</section>
+<section id="causes-of-delay" class="level2">
+<h2 class="anchored" data-anchor-id="causes-of-delay">Causes of delay</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 69%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>carrier_delay</code></td>
+<td style="text-align: left;">Arrival delay attributed to the carrier. Missing if the arrival delay is under 15 minutes</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>CarrierDelay</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>weather_delay</code></td>
+<td style="text-align: left;">Arrival delay attributed to extreme weather. Other weather delay is in nas_delay. Missing if the arrival delay is under 15 minutes</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>WeatherDelay</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>nas_delay</code></td>
+<td style="text-align: left;">Arrival delay attributed to the National Air System. Missing if the arrival delay is under 15 minutes</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>NASDelay</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>security_delay</code></td>
+<td style="text-align: left;">Arrival delay attributed to security. Missing if the arrival delay is under 15 minutes</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>SecurityDelay</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>late_aircraft_delay</code></td>
+<td style="text-align: left;">Arrival delay attributed to the late arrival of the aircraft on its previous flight. Missing if the arrival delay is under 15 minutes</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>LateAircraftDelay</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The five causes are filled only for flights with <code>arr_del15</code>, and add up to <code>arr_delay</code>. The exceptions have <code>flag_no_cause</code>.</p>
+</section>
+<section id="return-to-the-gate" class="level2">
+<h2 class="anchored" data-anchor-id="return-to-the-gate">Return to the gate</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 64%">
+<col style="width: 5%">
+<col style="width: 8%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>first_dep_time</code></td>
+<td style="text-align: left;">First gate departure time at the origin airport. Only for flights that returned to the gate or were cancelled after leaving it</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>FirstDepTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>total_add_ground_time</code></td>
+<td style="text-align: left;">Total ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>TotalAddGTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>longest_add_ground_time</code></td>
+<td style="text-align: left;">Longest ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>LongestAddGTime</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>If a flight returned to the gate and left again, <code>dep_time</code> is the time of its last departure and <code>first_dep_time</code> that of the first one.</p>
+</section>
+<section id="diversions" class="level2">
+<h2 class="anchored" data-anchor-id="diversions">Diversions</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 59%">
+<col style="width: 5%">
+<col style="width: 9%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">BTS name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>div_airport_landings</code></td>
+<td style="text-align: left;">Number of landings at diversion airports. The value 9 is a code, not a count</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">landings</td>
+<td style="text-align: left;"><code>DivAirportLandings</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div_reached_dest</code></td>
+<td style="text-align: left;">Did the diverted flight reach its scheduled destination? Missing if the flight was not diverted</td>
+<td style="text-align: left;">logical</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>DivReachedDest</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div_actual_elapsed_time</code></td>
+<td style="text-align: left;">Actual gate-to-gate time of a diverted flight that reached its scheduled destination</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>DivActualElapsedTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div_arr_delay</code></td>
+<td style="text-align: left;">Actual minus scheduled arrival time of a diverted flight that reached its scheduled destination</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>DivArrDelay</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div_distance</code></td>
+<td style="text-align: left;">Distance from the scheduled destination to the last diversion airport; 0 if the flight reached its destination</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">miles</td>
+<td style="text-align: left;"><code>DivDistance</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div1_airport</code></td>
+<td style="text-align: left;">Diversion airport 1: airport code</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div1Airport</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div1_airport_id</code></td>
+<td style="text-align: left;">Diversion airport 1: number assigned by US DOT that identifies an airport over time</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div1AirportID</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div1_wheels_on</code></td>
+<td style="text-align: left;">Diversion airport 1: landing time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>Div1WheelsOn</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div1_total_ground_time</code></td>
+<td style="text-align: left;">Diversion airport 1: total ground time away from the gate</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>Div1TotalGTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div1_longest_ground_time</code></td>
+<td style="text-align: left;">Diversion airport 1: longest ground time away from the gate</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>Div1LongestGTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div1_wheels_off</code></td>
+<td style="text-align: left;">Diversion airport 1: take-off time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>Div1WheelsOff</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div1_tail_number</code></td>
+<td style="text-align: left;">Diversion airport 1: tail number of the aircraft that left the airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div1TailNum</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div2_airport</code></td>
+<td style="text-align: left;">Diversion airport 2: airport code</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div2Airport</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div2_airport_id</code></td>
+<td style="text-align: left;">Diversion airport 2: number assigned by US DOT that identifies an airport over time</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div2AirportID</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div2_wheels_on</code></td>
+<td style="text-align: left;">Diversion airport 2: landing time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>Div2WheelsOn</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div2_total_ground_time</code></td>
+<td style="text-align: left;">Diversion airport 2: total ground time away from the gate</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>Div2TotalGTime</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div2_longest_ground_time</code></td>
+<td style="text-align: left;">Diversion airport 2: longest ground time away from the gate</td>
+<td style="text-align: left;">integer</td>
+<td style="text-align: left;">minutes</td>
+<td style="text-align: left;"><code>Div2LongestGTime</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>div2_wheels_off</code></td>
+<td style="text-align: left;">Diversion airport 2: take-off time</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">hhmm, local time</td>
+<td style="text-align: left;"><code>Div2WheelsOff</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>div2_tail_number</code></td>
+<td style="text-align: left;">Diversion airport 2: tail number of the aircraft that left the airport</td>
+<td style="text-align: left;">character</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Div2TailNum</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The value 9 of <code>div_airport_landings</code> marks flights that landed at another airport, nearly always the origin, but are not counted as diverted. These flights have <code>flag_air_return</code>, and the columns of diversion airport 1 are filled for them too.</p>
+</section>
+<section id="flags" class="level2">
+<h2 class="anchored" data-anchor-id="flags">Flags</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 86%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>flag_day_shift</code></td>
+<td style="text-align: left;">Was the reported delay counted from the start of the day, one day too much, because the departure was scheduled at 2400?</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>flag_dst</code></td>
+<td style="text-align: left;">Is the scheduled departure a local time repeated or skipped when clocks change?</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>flag_schedule</code></td>
+<td style="text-align: left;">Is the schedule inconsistent? The scheduled elapsed time is missing, is under 15 minutes or disagrees with the scheduled arrival time</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>flag_clock</code></td>
+<td style="text-align: left;">Do the actual clock times disagree with the delay or the elapsed time, or is the elapsed time negative?</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>flag_air_return</code></td>
+<td style="text-align: left;">Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? If it was completed, air_time includes time on the ground</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>flag_no_cause</code></td>
+<td style="text-align: left;">Is the arrival delay of 15 minutes or more, with the five causes at 0?</td>
+<td style="text-align: left;">logical</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>flag_speed</code></td>
+<td style="text-align: left;">Is the average speed, distance over air_time, above 700 mph?</td>
+<td style="text-align: left;">logical</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Flags mark doubtful values, which are kept as published. They are never missing. The <a href="./02-data-cleaning.html">decision log</a> gives the evidence for each one.</p>
+</section>
+<section id="reference-tables" class="level2">
+<h2 class="anchored" data-anchor-id="reference-tables">Reference tables</h2>
+<p>These tables are in <code>data/reference/</code>. They hold the airports and carriers that appear in the dataset.</p>
+<section id="airports" class="level3">
+<h3 class="anchored" data-anchor-id="airports">Airports</h3>
+<p>352 airports. Join them by <code>airport_id</code> with <code>origin_airport_id</code>, <code>dest_airport_id</code>, <code>div1_airport_id</code> or <code>div2_airport_id</code>, and not by code, because codes change.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>airport_id</code></td>
+<td style="text-align: left;">Number assigned by US DOT that identifies an airport over time</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>latest_code</code></td>
+<td style="text-align: left;">Latest airport code; it can differ from the one in use on the date of a flight</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>name</code></td>
+<td style="text-align: left;">Name</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>city_name</code></td>
+<td style="text-align: left;">City</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>state</code></td>
+<td style="text-align: left;">State code</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>state_fips</code></td>
+<td style="text-align: left;">State FIPS code, with leading zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>state_name</code></td>
+<td style="text-align: left;">State name</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>wac</code></td>
+<td style="text-align: left;">World area code</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>city_market_id</code></td>
+<td style="text-align: left;">Number assigned by US DOT to the city market, which groups airports serving the same area</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>latitude</code></td>
+<td style="text-align: left;">Latitude, in decimal degrees</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>longitude</code></td>
+<td style="text-align: left;">Longitude, in decimal degrees; negative to the west</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>time_zone</code></td>
+<td style="text-align: left;">IANA name of the time zone</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="carriers" class="level3">
+<h3 class="anchored" data-anchor-id="carriers">Carriers</h3>
+<p>Join them by <code>carrier</code>. They are the airlines that operated the flights, which are not always the brands that sold them.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>carrier</code></th>
+<th style="text-align: right;"><code>carrier_dot_id</code></th>
+<th style="text-align: left;"><code>name</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AA</td>
+<td style="text-align: right;">19805</td>
+<td style="text-align: left;">American Airlines Inc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AS</td>
+<td style="text-align: right;">19930</td>
+<td style="text-align: left;">Alaska Airlines Inc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B6</td>
+<td style="text-align: right;">20409</td>
+<td style="text-align: left;">JetBlue Airways</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DL</td>
+<td style="text-align: right;">19790</td>
+<td style="text-align: left;">Delta Air Lines Inc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">F9</td>
+<td style="text-align: right;">20436</td>
+<td style="text-align: left;">Frontier Airlines Inc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G4</td>
+<td style="text-align: right;">20368</td>
+<td style="text-align: left;">Allegiant Air</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">HA</td>
+<td style="text-align: right;">19690</td>
+<td style="text-align: left;">Hawaiian Airlines Inc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MQ</td>
+<td style="text-align: right;">20398</td>
+<td style="text-align: left;">Envoy Air</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NK</td>
+<td style="text-align: right;">20416</td>
+<td style="text-align: left;">Spirit Air Lines</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OH</td>
+<td style="text-align: right;">20397</td>
+<td style="text-align: left;">PSA Airlines Inc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OO</td>
+<td style="text-align: right;">20304</td>
+<td style="text-align: left;">SkyWest Airlines Inc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UA</td>
+<td style="text-align: right;">19977</td>
+<td style="text-align: left;">United Air Lines Inc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">WN</td>
+<td style="text-align: right;">19393</td>
+<td style="text-align: left;">Southwest Airlines Co.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YX</td>
+<td style="text-align: right;">20452</td>
+<td style="text-align: left;">Republic Airline</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="cancellation-codes" class="level3">
+<h3 class="anchored" data-anchor-id="cancellation-codes">Cancellation codes</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>cancellation_code</code></th>
+<th style="text-align: left;"><code>description</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Carrier</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">Weather</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">National Air System</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">Security</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="columns-not-kept" class="level2">
+<h2 class="anchored" data-anchor-id="columns-not-kept">Columns not kept</h2>
+<p>These columns published by BTS are not in the clean dataset. They can be recovered from the raw files.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 46%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">BTS name</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Quarter</td>
+<td style="text-align: left;">Quarter of the flight date (1-4)</td>
+<td style="text-align: left;">Derived from FlightDate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DayofMonth</td>
+<td style="text-align: left;">Day of the month of the flight date</td>
+<td style="text-align: left;">Derived from FlightDate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DayOfWeek</td>
+<td style="text-align: left;">Day of the week of the flight date (1 = Monday, 7 = Sunday)</td>
+<td style="text-align: left;">Derived from FlightDate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IATA_CODE_Reporting_Airline</td>
+<td style="text-align: left;">IATA code of the carrier; not unique over time</td>
+<td style="text-align: left;">Identifies the carrier less reliably than carrier and carrier_dot_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OriginAirportSeqID</td>
+<td style="text-align: left;">Origin airport: number assigned by US DOT that identifies an airport at a given point in time</td>
+<td style="text-align: left;">Identifies a dated version of the airport attributes: origin_airport_id and flight_date lead to it</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OriginCityMarketID</td>
+<td style="text-align: left;">Origin airport: number assigned by US DOT to the city market, which groups airports serving the same area</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OriginCityName</td>
+<td style="text-align: left;">Origin airport: city name</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OriginState</td>
+<td style="text-align: left;">Origin airport: state code</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OriginStateFips</td>
+<td style="text-align: left;">Origin airport: state FIPS code, with leading zero</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OriginStateName</td>
+<td style="text-align: left;">Origin airport: state name</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OriginWac</td>
+<td style="text-align: left;">Origin airport: world area code</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with origin_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DestAirportSeqID</td>
+<td style="text-align: left;">Destination airport: number assigned by US DOT that identifies an airport at a given point in time</td>
+<td style="text-align: left;">Identifies a dated version of the airport attributes: dest_airport_id and flight_date lead to it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DestCityMarketID</td>
+<td style="text-align: left;">Destination airport: number assigned by US DOT to the city market, which groups airports serving the same area</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DestCityName</td>
+<td style="text-align: left;">Destination airport: city name</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DestState</td>
+<td style="text-align: left;">Destination airport: state code</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DestStateFips</td>
+<td style="text-align: left;">Destination airport: state FIPS code, with leading zero</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DestStateName</td>
+<td style="text-align: left;">Destination airport: state name</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DestWac</td>
+<td style="text-align: left;">Destination airport: world area code</td>
+<td style="text-align: left;">Attribute of the airport: use the airports reference table with dest_airport_id</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DepDelayMinutes</td>
+<td style="text-align: left;">Delay in departure, with early flights set to 0</td>
+<td style="text-align: left;">Derived from dep_delay</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DepartureDelayGroups</td>
+<td style="text-align: left;">Departure delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)</td>
+<td style="text-align: left;">Derived from dep_delay</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DepTimeBlk</td>
+<td style="text-align: left;">Hourly interval of the scheduled departure time</td>
+<td style="text-align: left;">Derived from sched_dep_time</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ArrDelayMinutes</td>
+<td style="text-align: left;">Delay in arrival, with early flights set to 0</td>
+<td style="text-align: left;">Derived from arr_delay</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ArrivalDelayGroups</td>
+<td style="text-align: left;">Arrival delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)</td>
+<td style="text-align: left;">Derived from arr_delay</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ArrTimeBlk</td>
+<td style="text-align: left;">Hourly interval of the scheduled arrival time</td>
+<td style="text-align: left;">Derived from sched_arr_time</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cancelled</td>
+<td style="text-align: left;">Was the flight cancelled?</td>
+<td style="text-align: left;">Recoded, with Diverted, as status</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Diverted</td>
+<td style="text-align: left;">Was the flight diverted?</td>
+<td style="text-align: left;">Recoded, with Cancelled, as status</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Flights</td>
+<td style="text-align: left;">Number of flights</td>
+<td style="text-align: left;">Constant: each row is one flight</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DistanceGroup</td>
+<td style="text-align: left;">Distance in 250-mile intervals, from 1 (under 250 miles) to 11 (2500 miles or more)</td>
+<td style="text-align: left;">Derived from distance</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Div1AirportSeqID</td>
+<td style="text-align: left;">Diversion airport 1: number assigned by US DOT that identifies an airport at a given point in time</td>
+<td style="text-align: left;">Identifies a dated version of the airport attributes: div1_airport_id and flight_date lead to it</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Div2AirportSeqID</td>
+<td style="text-align: left;">Diversion airport 2: number assigned by US DOT that identifies an airport at a given point in time</td>
+<td style="text-align: left;">Identifies a dated version of the airport attributes: div2_airport_id and flight_date lead to it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Div<em>N</em>Airport</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): airport code</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Div<em>N</em>AirportID</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): number assigned by US DOT that identifies an airport over time</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Div<em>N</em>AirportSeqID</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): number assigned by US DOT that identifies an airport at a given point in time</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Div<em>N</em>WheelsOn</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): landing time</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Div<em>N</em>TotalGTime</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): total ground time away from the gate</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Div<em>N</em>LongestGTime</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): longest ground time away from the gate</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Div<em>N</em>WheelsOff</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): take-off time</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Div<em>N</em>TailNum</td>
+<td style="text-align: left;">Diversion airport <em>N</em> (3 to 5): tail number of the aircraft that left the airport</td>
+<td style="text-align: left;">Three or more diversion airports are very rare; div_airport_landings still counts the landings</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jmsallan\.github\.io\/bts-ontime-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Jose M Sallan. Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/jmsallan/bts-ontime-r/blob/main/docs/03-data-dictionary.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jmsallan/bts-ontime-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Data: <a href="https://www.transtats.bts.gov/">Bureau of Transportation Statistics</a>, U.S. Department of Transportation.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

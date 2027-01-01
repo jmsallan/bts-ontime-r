@@ -1,0 +1,22 @@
+/* Wide tables scroll sideways in narrow windows: keep their columns readable. */
+main table {
+  font-size: 0.9em;
+}
+
+main td:first-child {
+  white-space: nowrap;
+}
+
+/* Data dictionary: room for the descriptions, and long BTS names in two lines */
+.dictionary td:nth-child(2) {
+  min-width: 15em;
+}
+
+.dictionary td:nth-child(5) {
+  min-width: 10em;
+}
+
+.dictionary td:nth-child(5) code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
