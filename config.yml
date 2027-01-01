@@ -10,6 +10,20 @@ default:
     max_tries: 4
     pause_seconds: 5        # between months
 
+  reference:
+    # BTS support tables are requested with a web form; {table} is the code in the page URL.
+    bts_table_url: "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ={table}&QO_fu146_anzr="
+    cancellation_url: "https://www.transtats.bts.gov/Download_Lookup.asp?Y11x72=Y_PNaPRYYNgVba"
+    airportsdata_url: "https://raw.githubusercontent.com/mborsetti/airportsdata/{version}/airportsdata/airports.csv"
+    airportsdata_version: "v20261229"
+
   paths:
     raw: "data/raw"
     manifest: "metadata/download_manifest.csv"
+    schema: "metadata/schema.csv"
+    derived_columns: "metadata/derived_columns.csv"
+    processed: "data/processed/flights"
+    validation: "metadata/validation_results.csv"
+    published_totals: "metadata/bts_published_totals.csv"
+    reference: "data/reference"
+    reference_manifest: "metadata/reference_manifest.csv"

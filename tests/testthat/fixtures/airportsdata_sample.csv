@@ -1,0 +1,5 @@
+"icao","iata","name","city","subd","country","elevation","lat","lon","tz","lid"
+"KDFW","DFW","Dallas-Fort Worth International Airport","Dallas-Fort Worth","Texas","US",606.4,32.897233,-97.037695,"America/Chicago","DFW"
+"KDJT","DJT","President Donald J Trump International Airport","West Palm Beach","Florida","US",19.6,26.683162,-80.095592,"America/New_York","DJT"
+"KPHX","PHX","Phoenix Sky Harbor International Airport","Phoenix","Arizona","US",1134.8,33.434278,-112.011583,"America/Phoenix","PHX"
+"PHNL","HNL","Daniel K Inouye International Airport","Honolulu","Hawaii","US",13.5,21.317825,-157.92025,"Pacific/Honolulu","HNL"

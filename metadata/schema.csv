@@ -43,7 +43,7 @@ CRSArrTime,sched_arr_time,character,"hhmm, local time",Scheduled arrival time at
 ArrTime,arr_time,character,"hhmm, local time",Actual arrival time at the destination airport,TRUE,
 ArrDelay,arr_delay,integer,minutes,Actual minus scheduled arrival time. Negative if early,TRUE,
 ArrDelayMinutes,arr_delay_minutes,integer,minutes,"Delay in arrival, with early flights set to 0",FALSE,Derived from arr_delay
-ArrDel15,arr_del15,logical,,Did the flight have a arrival delay of 15 minutes or more?,TRUE,
+ArrDel15,arr_del15,logical,,Did the flight have an arrival delay of 15 minutes or more?,TRUE,
 ArrivalDelayGroups,arr_delay_group,integer,,"Arrival delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)",FALSE,Derived from arr_delay
 ArrTimeBlk,arr_time_block,character,,Hourly interval of the scheduled arrival time,FALSE,Derived from sched_arr_time
 Cancelled,cancelled,logical,,Was the flight cancelled?,FALSE,"Recoded, with Diverted, as status"
