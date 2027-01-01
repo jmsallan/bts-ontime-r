@@ -1,0 +1,13 @@
+clean_name,type,unit,description
+status,character,,"Outcome of the flight, from Cancelled and Diverted: completed, cancelled or diverted"
+sched_dep_utc,datetime,UTC,"Scheduled departure: flight_date and sched_dep_time in the time zone of the origin"
+sched_arr_utc,datetime,UTC,"Scheduled arrival: sched_dep_utc plus sched_elapsed_time"
+dep_utc,datetime,UTC,"Actual departure: sched_dep_utc plus dep_delay, less 1440 minutes if flag_day_shift"
+arr_utc,datetime,UTC,"Actual arrival: dep_utc plus actual_elapsed_time, or div_actual_elapsed_time for a diverted flight that reached its destination"
+flag_day_shift,logical,,"Was the reported delay counted from the start of the day, one day too much, because the departure was scheduled at 2400?"
+flag_dst,logical,,"Is the scheduled departure a local time repeated or skipped when clocks change?"
+flag_schedule,logical,,"Is the schedule inconsistent? The scheduled elapsed time is missing, is under 15 minutes or disagrees with the scheduled arrival time"
+flag_clock,logical,,"Do the actual clock times disagree with the delay or the elapsed time, or is the elapsed time negative?"
+flag_air_return,logical,,"Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? If it was completed, air_time includes time on the ground"
+flag_no_cause,logical,,"Is the arrival delay of 15 minutes or more, with the five causes at 0?"
+flag_speed,logical,,"Is the average speed, distance over air_time, above 700 mph?"

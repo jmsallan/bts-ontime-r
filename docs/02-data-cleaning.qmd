@@ -1,0 +1,227 @@
+---
+title: "Data cleaning"
+---
+
+```{r}
+#| label: setup
+#| include: false
+root <- ".."
+for (file in c("download.R", "read.R", "datetime.R", "clean.R")) {
+  source(file.path(root, "R", file))
+}
+cfg <- config::get(file = file.path(root, "config.yml"))
+cfg$paths <- lapply(cfg$paths, \(path) file.path(root, path))
+schema <- read_schema(cfg$paths$schema)
+derived <- utils::read.csv(file.path(root, "metadata", "derived_columns.csv"))
+airports <- utils::read.csv(file.path(cfg$paths$reference, "airports.csv"))
+
+# Counts of one month. All the figures in this page come from here.
+count_month <- function(year, month) {
+  raw <- read_month(year, month, cfg)
+  x <- clean_month(raw, schema, airports)
+  # Do clocks change between the day before the flight and two days after it?
+  day <- as.numeric(x$flight_date) * 86400
+  changes <- function(id) {
+    tz <- airports$time_zone[match(id, airports$airport_id)]
+    utc_offset(day - 86400, tz) != utc_offset(day + 2 * 86400, tz)
+  }
+  near_change <- changes(x$origin_airport_id) | changes(x$dest_airport_id)
+  count <- function(condition) sum(condition, na.rm = TRUE)
+  completed <- x$status == "completed"
+  cancelled <- x$status == "cancelled"
+  data.frame(
+    year = year, month = month, rows_in = nrow(raw), rows_out = nrow(x),
+    completed = count(completed),
+    cancelled = count(cancelled),
+    diverted = count(x$status == "diverted"),
+    flag_day_shift = count(x$flag_day_shift),
+    flag_air_return = count(x$flag_air_return),
+    flag_no_cause = count(x$flag_no_cause),
+    flag_schedule = count(x$flag_schedule),
+    flag_dst = count(x$flag_dst),
+    flag_clock = count(x$flag_clock),
+    flag_speed = count(x$flag_speed),
+    return_to_origin = count(x$flag_air_return & x$div1_airport_id == x$origin_airport_id),
+    return_cancelled = count(x$flag_air_return & cancelled),
+    return_completed = count(x$flag_air_return & completed),
+    return_no_arrival = count(x$flag_air_return & completed & is.na(x$arr_time)),
+    no_cause_return = count(x$flag_no_cause & x$flag_air_return),
+    with_causes = count(!is.na(x$carrier_delay)),
+    short_schedule = count(x$sched_elapsed_time < 15),
+    no_schedule = count(is.na(x$sched_elapsed_time)),
+    clock_near_change = count(x$flag_clock & near_change),
+    negative_elapsed = count(x$div_actual_elapsed_time < 0),
+    third_diversion = count(!is.na(raw$Div3Airport)),
+    dep_over_day = count(x$dep_delay > 1440),
+    arr_over_day = count(x$arr_delay > 1440),
+    no_tail = count(is.na(x$tail_number)),
+    no_tail_cancelled = count(is.na(x$tail_number) & cancelled),
+    time_no_delay = count(!is.na(x$dep_time) & is.na(x$dep_delay)),
+    time_no_delay_cancelled = count(!is.na(x$dep_time) & is.na(x$dep_delay) & cancelled)
+  )
+}
+periods <- expand.grid(month = cfg$months, year = cfg$years)
+counts <- do.call(rbind, Map(count_month, periods$year, periods$month))
+n <- function(name) format(sum(counts[[name]]), big.mark = ",")
+stopifnot(identical(counts$rows_in, counts$rows_out))
+```
+
+This page explains how the monthly files of BTS become the clean dataset, and why. Its figures are computed from the data when the page is rendered. They cover `r nrow(counts)` months and `r n("rows_in")` flights (years: `r paste(unique(periods$year), collapse = ", ")`).
+
+## Principles
+
+1. **No row is removed.** Cancelled and diverted flights stay in the dataset, and their missing times are not imputed.
+2. **No value reported by BTS is changed.** Columns are renamed and take their final type, but a doubtful value stays as published.
+3. **Doubtful values are marked** in logical columns whose names start with `flag_`.
+4. **Corrections affect only the columns derived here**, such as the UTC times.
+
+## Steps
+
+For each month, `clean_month()` in `R/clean.R`:
+
+1. selects, renames and converts the columns as `metadata/schema.csv` says;
+2. replaces `Cancelled` and `Diverted` with one column, `status`;
+3. adds the scheduled and actual times in UTC;
+4. adds the flags.
+
+`scripts/03_clean.R` then [validates](#validation) the month and saves it as a Parquet file in `data/processed/flights/`. A month that fails a check is not saved.
+
+The columns added are described in `metadata/derived_columns.csv`.
+
+## Selection of columns
+
+Of the `r nrow(schema)` columns published by BTS, `r sum(schema$kept)` are kept. The reason for dropping each of the others is in the `drop_reason` column of `metadata/schema.csv`. They can be derived from other columns, are attributes of the airport found in the reference table, or refer to the third and later diversion airports, which affect `r n("third_diversion")` flights.
+
+## Times in UTC
+
+BTS gives clock times in the local time of each airport, without a date of arrival. UTC times are therefore built by adding durations to the scheduled departure, and not by pasting the flight date onto each clock time:
+
+| Column | Calculation |
+|---|---|
+| `sched_dep_utc` | `flight_date` and `sched_dep_time`, in the time zone of the origin |
+| `sched_arr_utc` | `sched_dep_utc` + `sched_elapsed_time` |
+| `dep_utc` | `sched_dep_utc` + `dep_delay` |
+| `arr_utc` | `dep_utc` + `actual_elapsed_time`, or `div_actual_elapsed_time` for diverted flights |
+
+The results are converted back to local time and compared with the clock times reported by BTS. Rules 4 and 6 deal with the differences.
+
+## Decision log
+
+### 1. Delay counted from the wrong day (`flag_day_shift`)
+
+- **Issue:** a departure scheduled at `2400`, the end of the day, can have a delay counted from the start of that day. The delay then has 1440 minutes too many.
+- **Evidence:** the flight OO 6512 from Des Moines on 24 July 2025 has a reported delay of 1452 minutes. The other flights of the aircraft show that it landed there at 22:08 that day and left at 00:12, so the delay was 12 minutes.
+- **Decision:** if the departure is scheduled at `2400` and the delay is 1440 minutes or more, subtract 1440 minutes when computing `dep_utc` and `arr_utc`. The reported delays are kept.
+- **Flights affected:** `r n("flag_day_shift")`.
+
+### 2. Landing elsewhere without being diverted (`flag_air_return`)
+
+- **Issue:** some flights have a diversion airport but are not counted as diverted. In nearly all of them `div_airport_landings` is 9, which is a code and not a count.
+- **Evidence:** the diversion airport is the origin in `r n("return_to_origin")` of them: the aircraft took off and came back. `r n("return_cancelled")` were finally cancelled and `r n("return_completed")` are counted as completed. In completed flights, `air_time` includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: `r n("return_no_arrival")`.
+- **Decision:** keep the status given by BTS and flag the flight. Do not use `air_time` in flagged flights.
+- **Flights affected:** `r n("flag_air_return")`.
+
+### 3. Delay without a cause (`flag_no_cause`)
+
+- **Issue:** the causes of a delay must add up to the arrival delay, but in some flights the five are 0.
+- **Evidence:** of `r n("with_causes")` flights with causes, `r n("flag_no_cause")` have all of them at 0. `r n("no_cause_return")` of these also returned to the origin (rule 2).
+- **Decision:** flag the flight. The 0 means that the cause was not reported, but it is kept. The delay is not shared out among causes.
+- **Flights affected:** `r n("flag_no_cause")`.
+
+### 4. Inconsistent schedule (`flag_schedule`)
+
+- **Issue:** the scheduled departure plus the scheduled elapsed time does not always give the scheduled arrival time.
+- **Evidence:** this includes `r n("no_schedule")` flights without a scheduled elapsed time and `r n("short_schedule")` in which it is under 15 minutes or negative. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.
+- **Decision:** flag the flight and do not correct it. `sched_arr_utc` is missing if there is no scheduled elapsed time.
+- **Flights affected:** `r n("flag_schedule")`.
+
+### 5. Repeated or skipped hour (`flag_dst`)
+
+- **Issue:** when clocks go back, a local time occurs twice. When they go forward, an hour does not exist.
+- **Evidence:** the scheduled departure of `r n("flag_dst")` flights is in one of these hours.
+- **Decision:** for a repeated time, take the instant that agrees with the scheduled arrival. If both or neither agree, take the first. A time that does not exist is read with the offset in force before the change. Flag the flight in all cases.
+- **Flights affected:** `r n("flag_dst")`.
+
+### 6. Clock times that disagree with the delay (`flag_clock`)
+
+- **Issue:** the departure or arrival computed in UTC does not always match the clock time reported.
+- **Evidence:** `r n("clock_near_change")` of the `r n("flag_clock")` flights were on dates close to a change of clocks, which suggests that the delay was computed without taking it into account.
+- **Decision:** flag the flight and do not correct it, because the wrong field is not known.
+- **Flights affected:** `r n("flag_clock")`, including those of rule 7.
+
+### 7. Negative elapsed time (`flag_clock`)
+
+- **Issue:** a diverted flight cannot arrive before it leaves.
+- **Evidence:** `div_actual_elapsed_time` is negative in `r n("negative_elapsed")` flight.
+- **Decision:** leave `arr_utc` missing and flag the flight.
+- **Flights affected:** `r n("negative_elapsed")`.
+
+### 8. Impossible speed (`flag_speed`)
+
+- **Issue:** in some flights the distance and the air time give a speed that an airliner cannot reach.
+- **Evidence:** `r n("flag_speed")` flights exceed an average of 700 mph.
+- **Decision:** flag the flight and do not correct it.
+- **Flights affected:** `r n("flag_speed")`.
+
+## Unusual values left as they are
+
+These values are possible, so they have no flag:
+
+- **Delays of more than 24 hours:** `r n("dep_over_day")` departures and `r n("arr_over_day")` arrivals.
+- **No tail number:** `r n("no_tail")` flights, of which `r n("no_tail_cancelled")` were cancelled.
+- **A departure time but no departure delay:** `r n("time_no_delay")` flights, of which `r n("time_no_delay_cancelled")` were cancelled. The delay is not computed.
+- **Actual times at `2400`:** this is midnight.
+
+## Validation
+
+Each month must pass these checks before it is saved. The results are in `metadata/validation_results.csv`.
+
+```{r}
+#| label: validation-checks
+#| echo: false
+validation <- merge(utils::read.csv(cfg$paths$validation), periods, sort = FALSE)
+checks <- unique(validation$check)
+by_check <- \(x, f) vapply(checks, \(check) as.integer(f(x[validation$check == check])), integer(1))
+knitr::kable(
+  data.frame(
+    paste0(toupper(substr(checks, 1, 1)), substring(checks, 2)),
+    by_check(validation$passed, sum), by_check(validation$passed, length)
+  ),
+  col.names = c("Check", "Months passed", "Months checked"), row.names = FALSE
+)
+```
+
+A wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The last but one check looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with `flag_schedule`.
+
+`scripts/04_validate.R` repeats the checks that do not need the raw files on the saved Parquet files.
+
+## Counts by month
+
+```{r}
+#| label: tables
+#| include: false
+counts$period <- sprintf("%d-%02d", counts$year, counts$month)
+show_counts <- function(columns) {
+  knitr::kable(
+    counts[c("period", columns)],
+    col.names = c("Month", gsub("_", " ", sub("^flag_", "", columns))),
+    format.args = list(big.mark = ","), row.names = FALSE
+  )
+}
+```
+
+Flights by status. No row is lost between the raw file and the clean data:
+
+```{r}
+#| label: counts-status
+#| echo: false
+show_counts(c("rows_in", "rows_out", "completed", "cancelled", "diverted"))
+```
+
+Flagged flights (each column is a `flag_*` column):
+
+```{r}
+#| label: counts-flags
+#| echo: false
+show_counts(grep("^flag_", names(counts), value = TRUE))
+```
