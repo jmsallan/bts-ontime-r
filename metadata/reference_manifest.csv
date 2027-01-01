@@ -1,0 +1,5 @@
+"source","url","downloaded_at","bytes","sha256","n_rows"
+"bts_master_coordinate","https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FLL&QO_fu146_anzr=","2027-01-01T10:08:21Z","2187604","0658e3fed95f13f273dafecf4abaad11c9dc486f1c5f1576e4fb23491953621d","20303"
+"bts_carrier_decode","https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=GDH&QO_fu146_anzr=","2027-01-01T10:08:24Z","97315","34d57cb882595fed3d89472d40c18bbc7c7d4b271f20895fd0644a01ade85123","2892"
+"bts_cancellation","https://www.transtats.bts.gov/Download_Lookup.asp?Y11x72=Y_PNaPRYYNgVba","2027-01-01T10:08:24Z","91","2082aaa24741903c542ba4d16e51f61030ad43538f251c611795b27f475ae871","4"
+"airportsdata","https://raw.githubusercontent.com/mborsetti/airportsdata/v20261229/airportsdata/airports.csv","2027-01-01T10:08:25Z","3092275","7338158a17cea58274976a87f899bb1981943d3c62c92d2cbf28cc1e6acaf737","28423"
