@@ -1,0 +1,110 @@
+raw_name,clean_name,type,unit,description,kept,drop_reason
+Year,year,integer,,Year of the flight date; partition key of the clean dataset,TRUE,
+Quarter,quarter,integer,,Quarter of the flight date (1-4),FALSE,Derived from FlightDate
+Month,month,integer,,Month of the flight date (1-12); partition key of the clean dataset,TRUE,
+DayofMonth,day_of_month,integer,,Day of the month of the flight date,FALSE,Derived from FlightDate
+DayOfWeek,day_of_week,integer,,"Day of the week of the flight date (1 = Monday, 7 = Sunday)",FALSE,Derived from FlightDate
+FlightDate,flight_date,date,,"Scheduled departure date, local to the origin airport",TRUE,
+Reporting_Airline,carrier,character,,"Unique carrier code assigned by BTS. A code used by several carriers over time has a numeric suffix for the earlier ones, so it can be used across years",TRUE,
+DOT_ID_Reporting_Airline,carrier_dot_id,integer,,"Number assigned by US DOT to identify a carrier, whatever its code or name",TRUE,
+IATA_CODE_Reporting_Airline,carrier_iata,character,,IATA code of the carrier; not unique over time,FALSE,Identifies the carrier less reliably than carrier and carrier_dot_id
+Tail_Number,tail_number,character,,Tail number of the aircraft,TRUE,
+Flight_Number_Reporting_Airline,flight_number,integer,,Flight number,TRUE,
+OriginAirportID,origin_airport_id,integer,,Origin airport: number assigned by US DOT that identifies an airport over time. Use it to compare years,TRUE,
+OriginAirportSeqID,origin_airport_seq_id,integer,,Origin airport: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Identifies a dated version of the airport attributes: origin_airport_id and flight_date lead to it
+OriginCityMarketID,origin_city_market_id,integer,,"Origin airport: number assigned by US DOT to the city market, which groups airports serving the same area",FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+Origin,origin,character,,Origin airport code; codes can be reused over time,TRUE,
+OriginCityName,origin_city_name,character,,Origin airport: city name,FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+OriginState,origin_state,character,,Origin airport: state code,FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+OriginStateFips,origin_state_fips,character,,"Origin airport: state FIPS code, with leading zero",FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+OriginStateName,origin_state_name,character,,Origin airport: state name,FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+OriginWac,origin_wac,integer,,Origin airport: world area code,FALSE,Attribute of the airport: use the airports reference table with origin_airport_id
+DestAirportID,dest_airport_id,integer,,Destination airport: number assigned by US DOT that identifies an airport over time. Use it to compare years,TRUE,
+DestAirportSeqID,dest_airport_seq_id,integer,,Destination airport: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Identifies a dated version of the airport attributes: dest_airport_id and flight_date lead to it
+DestCityMarketID,dest_city_market_id,integer,,"Destination airport: number assigned by US DOT to the city market, which groups airports serving the same area",FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+Dest,dest,character,,Destination airport code; codes can be reused over time,TRUE,
+DestCityName,dest_city_name,character,,Destination airport: city name,FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+DestState,dest_state,character,,Destination airport: state code,FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+DestStateFips,dest_state_fips,character,,"Destination airport: state FIPS code, with leading zero",FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+DestStateName,dest_state_name,character,,Destination airport: state name,FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+DestWac,dest_wac,integer,,Destination airport: world area code,FALSE,Attribute of the airport: use the airports reference table with dest_airport_id
+CRSDepTime,sched_dep_time,character,"hhmm, local time",Scheduled departure time at the origin airport,TRUE,
+DepTime,dep_time,character,"hhmm, local time",Actual departure time at the origin airport,TRUE,
+DepDelay,dep_delay,integer,minutes,Actual minus scheduled departure time. Negative if early,TRUE,
+DepDelayMinutes,dep_delay_minutes,integer,minutes,"Delay in departure, with early flights set to 0",FALSE,Derived from dep_delay
+DepDel15,dep_del15,logical,,Did the flight have a departure delay of 15 minutes or more?,TRUE,
+DepartureDelayGroups,dep_delay_group,integer,,"Departure delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)",FALSE,Derived from dep_delay
+DepTimeBlk,dep_time_block,character,,Hourly interval of the scheduled departure time,FALSE,Derived from sched_dep_time
+TaxiOut,taxi_out,integer,minutes,Time from gate departure to wheels off,TRUE,
+WheelsOff,wheels_off,character,"hhmm, local time",Take-off time at the origin airport,TRUE,
+WheelsOn,wheels_on,character,"hhmm, local time",Landing time at the destination airport,TRUE,
+TaxiIn,taxi_in,integer,minutes,Time from wheels on to gate arrival,TRUE,
+CRSArrTime,sched_arr_time,character,"hhmm, local time",Scheduled arrival time at the destination airport,TRUE,
+ArrTime,arr_time,character,"hhmm, local time",Actual arrival time at the destination airport,TRUE,
+ArrDelay,arr_delay,integer,minutes,Actual minus scheduled arrival time. Negative if early,TRUE,
+ArrDelayMinutes,arr_delay_minutes,integer,minutes,"Delay in arrival, with early flights set to 0",FALSE,Derived from arr_delay
+ArrDel15,arr_del15,logical,,Did the flight have a arrival delay of 15 minutes or more?,TRUE,
+ArrivalDelayGroups,arr_delay_group,integer,,"Arrival delay in 15-minute intervals, from -2 (more than 15 minutes early) to 12 (180 minutes or more)",FALSE,Derived from arr_delay
+ArrTimeBlk,arr_time_block,character,,Hourly interval of the scheduled arrival time,FALSE,Derived from sched_arr_time
+Cancelled,cancelled,logical,,Was the flight cancelled?,FALSE,"Recoded, with Diverted, as status"
+CancellationCode,cancellation_code,character,,"Reason for cancellation: A = carrier, B = weather, C = National Air System, D = security",TRUE,
+Diverted,diverted,logical,,Was the flight diverted?,FALSE,"Recoded, with Cancelled, as status"
+CRSElapsedTime,sched_elapsed_time,integer,minutes,Scheduled gate-to-gate time,TRUE,
+ActualElapsedTime,actual_elapsed_time,integer,minutes,Actual gate-to-gate time. Missing for all diverted flights,TRUE,
+AirTime,air_time,integer,minutes,Time from wheels off to wheels on,TRUE,
+Flights,flights,integer,flights,Number of flights,FALSE,Constant: each row is one flight
+Distance,distance,integer,miles,Distance between the origin and destination airports,TRUE,
+DistanceGroup,distance_group,integer,,"Distance in 250-mile intervals, from 1 (under 250 miles) to 11 (2500 miles or more)",FALSE,Derived from distance
+CarrierDelay,carrier_delay,integer,minutes,Arrival delay attributed to the carrier. Missing if the arrival delay is under 15 minutes,TRUE,
+WeatherDelay,weather_delay,integer,minutes,Arrival delay attributed to extreme weather. Other weather delay is in nas_delay. Missing if the arrival delay is under 15 minutes,TRUE,
+NASDelay,nas_delay,integer,minutes,Arrival delay attributed to the National Air System. Missing if the arrival delay is under 15 minutes,TRUE,
+SecurityDelay,security_delay,integer,minutes,Arrival delay attributed to security. Missing if the arrival delay is under 15 minutes,TRUE,
+LateAircraftDelay,late_aircraft_delay,integer,minutes,Arrival delay attributed to the late arrival of the aircraft on its previous flight. Missing if the arrival delay is under 15 minutes,TRUE,
+FirstDepTime,first_dep_time,character,"hhmm, local time",First gate departure time at the origin airport. Only for flights that returned to the gate or were cancelled after leaving it,TRUE,
+TotalAddGTime,total_add_ground_time,integer,minutes,Total ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it,TRUE,
+LongestAddGTime,longest_add_ground_time,integer,minutes,Longest ground time away from the gate. Only for flights that returned to the gate or were cancelled after leaving it,TRUE,
+DivAirportLandings,div_airport_landings,integer,landings,"Number of landings at diversion airports. The value 9 is a code, not a count",TRUE,
+DivReachedDest,div_reached_dest,logical,,Did the diverted flight reach its scheduled destination? Missing if the flight was not diverted,TRUE,
+DivActualElapsedTime,div_actual_elapsed_time,integer,minutes,Actual gate-to-gate time of a diverted flight that reached its scheduled destination,TRUE,
+DivArrDelay,div_arr_delay,integer,minutes,Actual minus scheduled arrival time of a diverted flight that reached its scheduled destination,TRUE,
+DivDistance,div_distance,integer,miles,Distance from the scheduled destination to the last diversion airport; 0 if the flight reached its destination,TRUE,
+Div1Airport,div1_airport,character,,Diversion airport 1: airport code,TRUE,
+Div1AirportID,div1_airport_id,integer,,Diversion airport 1: number assigned by US DOT that identifies an airport over time,TRUE,
+Div1AirportSeqID,div1_airport_seq_id,integer,,Diversion airport 1: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Identifies a dated version of the airport attributes: div1_airport_id and flight_date lead to it
+Div1WheelsOn,div1_wheels_on,character,"hhmm, local time",Diversion airport 1: landing time,TRUE,
+Div1TotalGTime,div1_total_ground_time,integer,minutes,Diversion airport 1: total ground time away from the gate,TRUE,
+Div1LongestGTime,div1_longest_ground_time,integer,minutes,Diversion airport 1: longest ground time away from the gate,TRUE,
+Div1WheelsOff,div1_wheels_off,character,"hhmm, local time",Diversion airport 1: take-off time,TRUE,
+Div1TailNum,div1_tail_number,character,,Diversion airport 1: tail number of the aircraft that left the airport,TRUE,
+Div2Airport,div2_airport,character,,Diversion airport 2: airport code,TRUE,
+Div2AirportID,div2_airport_id,integer,,Diversion airport 2: number assigned by US DOT that identifies an airport over time,TRUE,
+Div2AirportSeqID,div2_airport_seq_id,integer,,Diversion airport 2: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Identifies a dated version of the airport attributes: div2_airport_id and flight_date lead to it
+Div2WheelsOn,div2_wheels_on,character,"hhmm, local time",Diversion airport 2: landing time,TRUE,
+Div2TotalGTime,div2_total_ground_time,integer,minutes,Diversion airport 2: total ground time away from the gate,TRUE,
+Div2LongestGTime,div2_longest_ground_time,integer,minutes,Diversion airport 2: longest ground time away from the gate,TRUE,
+Div2WheelsOff,div2_wheels_off,character,"hhmm, local time",Diversion airport 2: take-off time,TRUE,
+Div2TailNum,div2_tail_number,character,,Diversion airport 2: tail number of the aircraft that left the airport,TRUE,
+Div3Airport,div3_airport,character,,Diversion airport 3: airport code,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3AirportID,div3_airport_id,integer,,Diversion airport 3: number assigned by US DOT that identifies an airport over time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3AirportSeqID,div3_airport_seq_id,integer,,Diversion airport 3: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3WheelsOn,div3_wheels_on,character,"hhmm, local time",Diversion airport 3: landing time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3TotalGTime,div3_total_ground_time,integer,minutes,Diversion airport 3: total ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3LongestGTime,div3_longest_ground_time,integer,minutes,Diversion airport 3: longest ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3WheelsOff,div3_wheels_off,character,"hhmm, local time",Diversion airport 3: take-off time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div3TailNum,div3_tail_number,character,,Diversion airport 3: tail number of the aircraft that left the airport,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4Airport,div4_airport,character,,Diversion airport 4: airport code,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4AirportID,div4_airport_id,integer,,Diversion airport 4: number assigned by US DOT that identifies an airport over time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4AirportSeqID,div4_airport_seq_id,integer,,Diversion airport 4: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4WheelsOn,div4_wheels_on,character,"hhmm, local time",Diversion airport 4: landing time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4TotalGTime,div4_total_ground_time,integer,minutes,Diversion airport 4: total ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4LongestGTime,div4_longest_ground_time,integer,minutes,Diversion airport 4: longest ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4WheelsOff,div4_wheels_off,character,"hhmm, local time",Diversion airport 4: take-off time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div4TailNum,div4_tail_number,character,,Diversion airport 4: tail number of the aircraft that left the airport,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5Airport,div5_airport,character,,Diversion airport 5: airport code,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5AirportID,div5_airport_id,integer,,Diversion airport 5: number assigned by US DOT that identifies an airport over time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5AirportSeqID,div5_airport_seq_id,integer,,Diversion airport 5: number assigned by US DOT that identifies an airport at a given point in time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5WheelsOn,div5_wheels_on,character,"hhmm, local time",Diversion airport 5: landing time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5TotalGTime,div5_total_ground_time,integer,minutes,Diversion airport 5: total ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5LongestGTime,div5_longest_ground_time,integer,minutes,Diversion airport 5: longest ground time away from the gate,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5WheelsOff,div5_wheels_off,character,"hhmm, local time",Diversion airport 5: take-off time,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings
+Div5TailNum,div5_tail_number,character,,Diversion airport 5: tail number of the aircraft that left the airport,FALSE,Three or more diversion airports are very rare; div_airport_landings still counts the landings

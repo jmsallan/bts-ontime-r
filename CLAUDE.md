@@ -38,7 +38,7 @@ Everything in the repository is in English: code, comments, documentation, commi
 │   ├── 04_validate.R
 │   └── run_all.R
 ├── metadata/                  # committed
-│   ├── schema.csv             # raw name, clean name, type, unit, description, kept
+│   ├── schema.csv             # raw name, clean name, clean type, unit, description, kept, drop reason
 │   └── download_manifest.csv  # one row per month: origin, date, checksums, rows
 ├── data/
 │   ├── raw/                   # monthly ZIPs as downloaded; NOT committed
