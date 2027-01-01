@@ -1,5 +1,7 @@
 # bts-ontime-r
 
+[![tests](https://github.com/jmsallan/bts-ontime-r/actions/workflows/tests.yml/badge.svg)](https://github.com/jmsallan/bts-ontime-r/actions/workflows/tests.yml)
+
 A reproducible R pipeline that downloads, cleans and documents the **Reporting Carrier On-Time Performance (1987-present)** table of the U.S. Bureau of Transportation Statistics (BTS). Its goal is a clean, documented dataset on which air transport delays can be analysed. Modelling those delays is outside its scope.
 
 The current scope is the 12 months of 2025. Years and months are set in [`config.yml`](config.yml).
@@ -57,6 +59,8 @@ To run the tests, which need neither BTS data nor a network connection:
 ```bash
 Rscript -e 'testthat::test_dir("tests/testthat")'
 ```
+
+GitHub Actions runs them on Linux, Windows and macOS after each push to `main` and in each pull request.
 
 ## Outputs
 

@@ -55,6 +55,7 @@ Everything in the repository is in English: code, comments, documentation, commi
 │   ├── 02-data-cleaning.qmd   # includes the decision log
 │   ├── 03-data-dictionary.qmd # generated from schema.csv and derived_columns.csv
 │   └── 04-data-quality.qmd    # comparison with BTS totals, missing values, flags
+├── .github/workflows/tests.yml # run the tests on Linux, Windows and macOS
 └── tests/testthat/
     └── fixtures/              # a few dozen real rows covering the edge cases
 ```

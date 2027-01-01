@@ -1,0 +1,42 @@
+# Run the tests on Linux, Windows and macOS, with the R version and the packages
+# recorded in renv.lock. The tests need neither BTS data nor a network connection.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      # A failure on one system does not stop the others.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: renv
+
+      - uses: r-lib/actions/setup-renv@v2
+
+      - name: Run the tests
+        shell: Rscript {0}
+        run: |
+          results <- as.data.frame(testthat::test_dir("tests/testthat"))
+          # Some tests are skipped if the zip command is missing. Here that is an error.
+          if (any(results$skipped)) stop("Some tests were skipped.", call. = FALSE)
