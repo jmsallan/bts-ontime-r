@@ -10,17 +10,9 @@ The documentation is on the [project website](https://jmsallan.github.io/bts-ont
 
 ## Status
 
-This project is under development. The clean dataset can already be generated.
+Version 1.0.0 covers the whole process for 2025, from the download to the validated dataset and its documentation. The next step is to add other years. [`NEWS.md`](NEWS.md) describes each version and its limitations.
 
-| Step | Status |
-|---|---|
-| Download and verify the monthly files | Available |
-| Build reference tables (carriers, airports, time zones) | Available |
-| Clean the data and write Parquet files | Available |
-| Validate each month | Available |
-| Documentation of the [acquisition and reading](docs/01-data-acquisition.qmd) and [cleaning](docs/02-data-cleaning.qmd) of the data | Available |
-| [Data quality report](docs/04-data-quality.qmd), with a comparison with the totals published by BTS | Available |
-| [Data dictionary](docs/03-data-dictionary.qmd) | Available |
+The documentation has four parts: [acquisition and reading](docs/01-data-acquisition.qmd), [cleaning](docs/02-data-cleaning.qmd), [data dictionary](docs/03-data-dictionary.qmd) and [data quality](docs/04-data-quality.qmd).
 
 ## Quick start
 

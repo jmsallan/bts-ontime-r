@@ -5,7 +5,10 @@ title: "bts-ontime-r: a reproducible R pipeline for BTS Reporting Carrier On-Tim
 authors:
   - given-names: "Jose M"
     family-names: "Sallan"
+version: 1.0.0
+date-released: 2027-01-01
 repository-code: "https://github.com/jmsallan/bts-ontime-r"
+url: "https://jmsallan.github.io/bts-ontime-r/"
 license: MIT
 keywords:
   - air transport

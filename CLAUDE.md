@@ -22,7 +22,8 @@ Everything in the repository is in English: code, comments, documentation, commi
 ├── README.md                  # purpose, quick start, outputs, data source and citation
 ├── LICENSE                    # MIT, code
 ├── LICENSE-docs.md            # CC BY 4.0, README.md and docs/
-├── CITATION.cff
+├── CITATION.cff               # update version and date-released in each release
+├── NEWS.md                    # changes in each version; text of the GitHub release
 ├── config.yml                 # years, months, URL template, paths
 ├── renv.lock
 ├── R/                         # functions only, no side effects when sourced
