@@ -28,18 +28,24 @@ Everything in the repository is in English: code, comments, documentation, commi
 ├── R/                         # functions only, no side effects when sourced
 │   ├── download.R             # build URLs, download, check ZIPs, write manifest
 │   ├── read.R                 # read raw CSV with an explicit schema
+│   ├── reference.R            # get the sources of the reference tables and build them
 │   ├── clean.R                # select, rename, type, recode
 │   ├── datetime.R             # hhmm parsing, UTC timestamps
-│   └── validate.R             # checks run on every cleaned month
+│   ├── validate.R             # checks run on every cleaned month
+│   └── store.R                # write and read the Parquet files
 ├── scripts/                   # thin entry points, run in order
 │   ├── 01_download.R
 │   ├── 02_build_reference.R
 │   ├── 03_clean.R
 │   ├── 04_validate.R
-│   └── run_all.R
+│   └── run_all.R              # the four steps, each in its own R process
 ├── metadata/                  # committed
 │   ├── schema.csv             # raw name, clean name, clean type, unit, description, kept, drop reason
-│   └── download_manifest.csv  # one row per month: origin, date, checksums, rows
+│   ├── derived_columns.csv    # columns added when cleaning: name, type, unit, description
+│   ├── download_manifest.csv  # one row per month: origin, date, checksums, rows
+│   ├── reference_manifest.csv # one row per source of the reference tables
+│   ├── validation_results.csv # result of each check in each month
+│   └── bts_published_totals.csv # monthly totals published by BTS, copied by hand
 ├── data/
 │   ├── raw/                   # monthly ZIPs as downloaded; NOT committed
 │   ├── processed/             # Parquet, partitioned by year and month; NOT committed
@@ -47,8 +53,8 @@ Everything in the repository is in English: code, comments, documentation, commi
 ├── docs/                      # Quarto sources
 │   ├── 01-data-acquisition.qmd
 │   ├── 02-data-cleaning.qmd   # includes the decision log
-│   ├── 03-data-dictionary.qmd # generated from metadata/schema.csv
-│   └── 04-data-quality.qmd    # validation results by month
+│   ├── 03-data-dictionary.qmd # generated from schema.csv and derived_columns.csv
+│   └── 04-data-quality.qmd    # comparison with BTS totals, missing values, flags
 └── tests/testthat/
     └── fixtures/              # a few dozen real rows covering the edge cases
 ```
@@ -96,7 +102,7 @@ These are the easy mistakes. Read them before touching cleaning code.
 - **Do not build timestamps by pasting `FlightDate` onto each clock field.** Anchor on scheduled departure and add durations:
   - `sched_dep_utc` = `FlightDate` + `CRSDepTime`, in the origin time zone, converted to UTC
   - `sched_arr_utc` = `sched_dep_utc` + `CRSElapsedTime`
-  - `dep_utc` = `sched_dep_utc` + `DepDelay`
+  - `dep_utc` = `sched_dep_utc` + `DepDelay` (less 1440 minutes in the case of `flag_day_shift`)
   - `arr_utc` = `dep_utc` + `ActualElapsedTime`
 - Convert the results back to local time and compare with the reported clock fields. Report the mismatch rate; do not correct mismatches silently.
 - BTS does not supply time zones here. Use IANA names (`America/Phoenix`), never fixed offsets, because of daylight saving. Flag local times that are ambiguous or non-existent on changeover days.
@@ -114,6 +120,7 @@ These are the easy mistakes. Read them before touching cleaning code.
 - Keep them in the dataset, with a `status` column: `completed`, `cancelled`, `diverted`.
 - Their missing times are structural. Never drop rows with a blanket `na.omit()` or `drop_na()`, and never impute.
 - `CancellationCode`: A = carrier, B = weather, C = NAS, D = security. Confirm against the BTS lookup table.
+- `DivAirportLandings == 9` is a code, not a count: the flight landed elsewhere, nearly always back at its origin, and is not counted as diverted. If it was completed, `AirTime` includes time on the ground.
 - Diverted flights have no `ActualElapsedTime`. If they reached their destination, use `DivActualElapsedTime` and `DivArrDelay`. Diversion fields exist from October 2008.
 
 ### Identifiers
@@ -135,23 +142,29 @@ Checked on the 12 monthly files of 2025 (7,001,619 rows). Other years may differ
 - Cause fields are filled for all flights with `ArrDel15 == 1` and for no others. They sum to `ArrDelay` except in 14 of 1,534,638 flights (September to November, all `WN`), where the five causes are 0. Flag these flights; do not correct them silently.
 - The candidate key is unique within each month.
 
+## Cleaning rules
+
+The rules and their evidence are in the decision log of `docs/02-data-cleaning.qmd`. No row is removed and no reported value is changed: doubtful values are marked in `flag_*` columns, and corrections affect only derived columns.
+
 ## Validation
 
 Every cleaned month must pass these checks before it is written:
 
 - Rows in = rows out, unless a removal is documented and counted
-- Columns match `metadata/schema.csv`; an unknown or missing column is an error
+- Columns match `metadata/schema.csv` and `metadata/derived_columns.csv`; an unknown or missing column is an error
+- The candidate key is unique
+- Causes are filled only for flights with `ArrDel15 == 1` and add up to `ArrDelay`, except for `flag_no_cause`
 - `FlightDate` lies within the file's year and month, and every day is present
 - `status` is consistent with `Cancelled` and `Diverted`, which are mutually exclusive
 - `ArrDel15` is consistent with `ArrDelay`
-- Every airport has a time zone
+- Every airport has a time zone, and no airport has schedules that suggest a wrong one
 
 Extreme but possible values are flagged, not removed. Compare monthly totals with figures published by BTS, making sure they refer to reporting and not marketing carriers.
 
 ## R conventions
 
 - Tidyverse style, native pipe `|>`, `snake_case`, explicit namespaces (`dplyr::filter()`) inside `R/`.
-- Expected packages: `httr2`, `openssl`, `readr`, `dplyr`, `lubridate`, `arrow`, `config`, `testthat`, `renv`. Ask before adding others.
+- Expected packages: `httr2`, `openssl`, `readr`, `dplyr`, `lubridate`, `arrow`, `config`, `testthat`, `renv`, and `knitr` and `rmarkdown` for `docs/`. Ask before adding others.
 - Relative paths only; no `setwd()`.
 - Process one month at a time. Never load a full year of raw CSV into memory; query the Parquet dataset lazily with `arrow`.
 - Specify column types explicitly. Do not rely on type guessing.
@@ -178,4 +191,4 @@ Extreme but possible values are flagged, not removed. Compare monthly totals wit
 2. Compare its columns with `metadata/schema.csv`, and record any difference there.
 3. Update reference tables for new carriers and airports.
 4. Review the start dates of the cause (June 2003) and diversion (October 2008) fields if going back that far.
-5. Add the year to `docs/04-data-quality.qmd`.
+5. Add the totals published by BTS for the year to `metadata/bts_published_totals.csv`, and render `docs/04-data-quality.qmd`.

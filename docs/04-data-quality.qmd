@@ -1,0 +1,234 @@
+---
+title: "Data quality"
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+root <- ".."
+source(file.path(root, "R", "read.R"))
+cfg <- config::get(file = file.path(root, "config.yml"))
+cfg$paths <- lapply(cfg$paths, \(path) file.path(root, path))
+periods <- expand.grid(month = cfg$months, year = cfg$years)
+flights <- arrow::open_dataset(cfg$paths$processed) |>
+  filter(year %in% cfg$years, month %in% cfg$months)
+carriers <- utils::read.csv(file.path(cfg$paths$reference, "carriers.csv"))
+validation <- merge(utils::read.csv(cfg$paths$validation), periods)
+published <- merge(periods, utils::read.csv(cfg$paths$published_totals))
+
+number <- function(x, digits = 0) {
+  formatC(x, format = "f", digits = digits, big.mark = ",")
+}
+percent <- function(x, total, digits = 2) sprintf("%.*f", digits, 100 * x / total)
+period <- function(data) sprintf("%d-%02d", data$year, data$month)
+signed <- function(x) ifelse(x == 0, "0", sprintf("%+d", as.integer(x)))
+
+# Totals by month. Cancelled flights can have a departure delay, if they were
+# cancelled after leaving the gate. BTS does not count them as delayed.
+monthly <- flights |>
+  group_by(year, month) |>
+  summarise(
+    flights = n(),
+    completed = sum(status == "completed"),
+    cancelled = sum(status == "cancelled"),
+    diverted = sum(status == "diverted"),
+    arrivals_delayed = sum(arr_del15, na.rm = TRUE),
+    departures_delayed = sum(dep_del15 & status != "cancelled", na.rm = TRUE),
+    no_arrival = sum(status == "completed" & is.na(arr_del15)),
+    flag_schedule = sum(flag_schedule),
+    flag_clock = sum(flag_clock)
+  ) |>
+  ungroup() |>
+  collect() |>
+  arrange(year, month) |>
+  as.data.frame()
+stopifnot(nrow(monthly) == nrow(periods))
+total <- colSums(monthly[setdiff(names(monthly), c("year", "month"))])
+```
+
+This page describes the quality of the clean dataset: whether it is complete, whether it agrees with the figures published by BTS, and what to bear in mind when using it. Its figures are computed when the page is rendered. They cover `r nrow(monthly)` months and `r number(total["flights"])` flights (years: `r paste(cfg$years, collapse = ", ")`).
+
+## Internal checks
+
+Each month passed `r length(unique(validation$check))` checks before it was saved. Of the `r nrow(validation)` results, `r sum(!validation$passed)` are failures. The checks are listed in [Data cleaning](02-data-cleaning.qmd#validation).
+
+## Comparison with BTS
+
+```{r}
+#| label: compare
+#| include: false
+both <- merge(monthly, published, by = c("year", "month"), suffixes = c("", "_bts"))
+both <- both[order(both$year, both$month), ]
+stopifnot(nrow(both) > 0)
+# BTS counts as on time every flight that is not delayed, cancelled or diverted.
+both$arrivals_on_time_own <-
+  both$flights - both$arrivals_delayed - both$cancelled - both$diverted
+both$departures_on_time_own <- both$flights - both$departures_delayed - both$cancelled
+differences <- data.frame(
+  both[c("year", "month")],
+  flights = both$flights - both$flights_bts,
+  cancelled = both$cancelled - both$cancelled_bts,
+  diverted = both$diverted - both$diverted_bts,
+  arrivals_on_time = both$arrivals_on_time_own - both$arrivals_on_time,
+  arrivals_delayed = both$arrivals_delayed - both$arrivals_delayed_bts,
+  departures_on_time = both$departures_on_time_own - both$departures_on_time,
+  departures_delayed = both$departures_delayed - both$departures_delayed_bts
+)
+figures <- as.matrix(differences[-(1:2)])
+```
+
+BTS publishes monthly totals in [On-Time Performance - Reporting Operating Carrier Flight Delays at a Glance](https://www.transtats.bts.gov/HomeDrillChart.asp). They refer to reporting carriers, like this dataset, and not to marketing carriers. The totals for all airports and carriers were copied by hand on 1 January 2027 to `metadata/bts_published_totals.csv`. To see them, open the monthly page of any year, choose the year and either arrivals or departures in its filters, and press *Recalculate*. To add a year to this comparison, add its rows to the file.
+
+The table shows our figures minus those of BTS. `r sum(figures == 0)` of the `r length(figures)` figures compared are equal, and the largest difference is of `r max(abs(figures))` flight.
+
+```{r}
+#| label: differences
+#| echo: false
+shown <- differences[-(1:2)]
+shown[] <- lapply(shown, signed)
+knitr::kable(
+  data.frame(period(differences), shown),
+  col.names = c(
+    "Month", "Flights", "Cancelled", "Diverted", "Arrivals on time",
+    "Arrivals delayed", "Departures on time", "Departures delayed"
+  ),
+  align = "lrrrrrrr", row.names = FALSE
+)
+```
+
+Two points about how flights are counted:
+
+- **On time** means, for BTS, every flight that is not delayed, cancelled or diverted. This includes `r number(total["no_arrival"])` flight counted as completed that has no arrival, and so no value in `arr_del15`.
+- **Delayed departures** do not include cancelled flights, although some of them have a departure delay because they were cancelled after leaving the gate.
+
+The cause of any difference in the table is not known. The file and the published totals may have been computed from different versions of the data.
+
+## Flights by month
+
+```{r}
+#| label: months
+#| echo: false
+knitr::kable(
+  data.frame(
+    period(monthly), number(monthly$flights),
+    percent(monthly$cancelled, monthly$flights), percent(monthly$diverted, monthly$flights),
+    percent(monthly$departures_delayed, monthly$flights),
+    percent(monthly$arrivals_delayed, monthly$flights)
+  ),
+  col.names = c(
+    "Month", "Flights", "Cancelled (%)", "Diverted (%)",
+    "Departures delayed (%)", "Arrivals delayed (%)"
+  ),
+  align = "lrrrrr", row.names = FALSE
+)
+```
+
+A flight is delayed if it departs or arrives 15 minutes late or more. Percentages are of all the flights scheduled.
+
+## Consistency of the times
+
+UTC times are computed from delays and durations, and then compared with the local times reported by BTS. They disagree in very few flights:
+
+| Comparison | Flights that disagree | % of flights |
+|---|---:|---:|
+| Schedule (`flag_schedule`) | `r number(total["flag_schedule"])` | `r percent(total["flag_schedule"], total["flights"], 4)` |
+| Actual times (`flag_clock`) | `r number(total["flag_clock"])` | `r percent(total["flag_clock"], total["flights"], 4)` |
+
+This also supports the time zones assigned to the airports: a wrong one would affect nearly all the flights of the airport.
+
+## Missing values by status
+
+```{r}
+#| label: missing
+#| echo: false
+columns <- c(
+  "tail_number", "dep_time", "dep_delay", "wheels_off", "arr_time", "arr_delay",
+  "actual_elapsed_time", "air_time", "sched_dep_utc", "sched_arr_utc", "dep_utc", "arr_utc"
+)
+by_status <- flights |>
+  group_by(status) |>
+  summarise(flights = n(), across(all_of(columns), ~ sum(is.na(.x)))) |>
+  collect() |>
+  as.data.frame()
+rownames(by_status) <- by_status$status
+share <- function(status) {
+  missing <- unlist(by_status[status, columns])
+  n <- by_status[status, "flights"]
+  ifelse(
+    missing == 0, "0",
+    ifelse(100 * missing / n < 0.01, "< 0.01", percent(missing, n))
+  )
+}
+knitr::kable(
+  data.frame(columns, share("completed"), share("cancelled"), share("diverted")),
+  col.names = c("Column", "Completed (%)", "Cancelled (%)", "Diverted (%)"),
+  align = "lrrr", row.names = FALSE
+)
+```
+
+The missing values of cancelled and diverted flights are part of the data, not errors:
+
+- Cancelled flights have actual times only if they left the gate before they were cancelled.
+- Diverted flights never have `arr_delay`, `actual_elapsed_time` or `air_time`. If they reached their destination, use `div_arr_delay` and `div_actual_elapsed_time`. `arr_utc` already takes them into account.
+
+## Flags by carrier
+
+```{r}
+#| label: flags
+#| echo: false
+by_carrier <- flights |>
+  group_by(carrier) |>
+  summarise(flights = n(), across(starts_with("flag_"), ~ sum(.x))) |>
+  collect() |>
+  arrange(desc(flights)) |>
+  as.data.frame()
+flags <- grep("^flag_", names(by_carrier), value = TRUE)
+knitr::kable(
+  data.frame(
+    carriers$name[match(by_carrier$carrier, carriers$carrier)],
+    number(by_carrier$flights), by_carrier[flags]
+  ),
+  col.names = c("Carrier", "Flights", gsub("_", " ", sub("^flag_", "", flags))),
+  format.args = list(big.mark = ","), row.names = FALSE
+)
+any_flag <- flights |>
+  filter(
+    flag_day_shift | flag_dst | flag_schedule | flag_clock | flag_air_return |
+      flag_no_cause | flag_speed
+  ) |>
+  count() |>
+  collect() |>
+  pull(n)
+```
+
+Each column is a `flag_*` column. In all, `r number(any_flag)` flights have at least one flag, `r percent(any_flag, total["flights"], 3)`% of the total.
+
+## Range of the main variables
+
+```{r}
+#| label: ranges
+#| echo: false
+measures <- c("dep_delay", "arr_delay", "taxi_out", "taxi_in", "air_time", "distance")
+units <- c(rep("minutes", 5), "miles")
+ranges <- vapply(measures, \(name) {
+  values <- flights |> filter(status == "completed") |> pull(all_of(name), as_vector = TRUE)
+  stats::quantile(values, c(0, 0.01, 0.5, 0.99, 1), na.rm = TRUE, type = 1)
+}, numeric(5))
+knitr::kable(
+  data.frame(measures, units, apply(t(ranges), 2, number)),
+  col.names = c("Column", "Unit", "Minimum", "1%", "Median", "99%", "Maximum"),
+  align = "llrrrrr", row.names = FALSE
+)
+```
+
+Only completed flights are included. The extreme values are kept: long delays are possible, and the flights with an impossible speed have `flag_speed`.
+
+## Before using the data
+
+- **Coverage.** The dataset has the domestic flights of the airlines that report to BTS. It is not all the air traffic of the country, and the set of airlines changes between years.
+- **Delays are relative to the schedule.** A flight can arrive on time after a late departure if its scheduled duration is generous.
+- **Causes of delay.** They are given only for arrivals 15 minutes late or more. `weather_delay` covers extreme weather only: other weather is included in `nas_delay`.
+- **Cancelled and diverted flights have no arrival delay.** An average of `arr_delay` leaves them out, so it is better to report their number as well.
+- **Time in the air.** Leave out the flights with `flag_air_return`, whose `air_time` can include time on the ground.
+- **Airports.** Join them by `airport_id`, because codes change.

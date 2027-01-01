@@ -1,0 +1,227 @@
+---
+title: "Data dictionary"
+---
+
+```{r}
+#| label: setup
+#| include: false
+root <- ".."
+source(file.path(root, "R", "read.R"))
+cfg <- config::get(file = file.path(root, "config.yml"))
+cfg$paths <- lapply(cfg$paths, \(path) file.path(root, path))
+schema <- read_schema(cfg$paths$schema)
+derived <- utils::read.csv(cfg$paths$derived_columns)
+reference <- \(name) utils::read.csv(file.path(cfg$paths$reference, name))
+
+blank <- \(x) ifelse(is.na(x), "", x)
+code <- \(x) paste0("`", x, "`")
+
+published <- schema[schema$kept, ]
+columns <- data.frame(
+  name = c(published$clean_name, derived$clean_name),
+  raw = c(code(published$raw_name), rep("*added*", nrow(derived))),
+  type = c(published$type, derived$type),
+  unit = blank(c(published$unit, derived$unit)),
+  description = c(published$description, derived$description)
+)
+
+# Columns shown in each section of this page. Each one must appear exactly once.
+sections <- list(
+  flight = c(
+    "flight_date", "carrier", "carrier_dot_id", "flight_number", "tail_number",
+    "origin_airport_id", "origin", "dest_airport_id", "dest", "distance", "year", "month"
+  ),
+  status = c("status", "cancellation_code"),
+  departure = c(
+    "sched_dep_time", "dep_time", "dep_delay", "dep_del15", "taxi_out", "wheels_off",
+    "sched_dep_utc", "dep_utc"
+  ),
+  arrival = c(
+    "wheels_on", "taxi_in", "sched_arr_time", "arr_time", "arr_delay", "arr_del15",
+    "sched_arr_utc", "arr_utc"
+  ),
+  duration = c("sched_elapsed_time", "actual_elapsed_time", "air_time"),
+  causes = grep("^(carrier|weather|nas|security|late_aircraft)_delay$", columns$name, value = TRUE),
+  ground = c("first_dep_time", "total_add_ground_time", "longest_add_ground_time"),
+  diversion = grep("^div", columns$name, value = TRUE),
+  flags = grep("^flag_", columns$name, value = TRUE)
+)
+stopifnot(identical(sort(unlist(sections, use.names = FALSE)), sort(columns$name)))
+
+show <- function(section) {
+  x <- columns[match(sections[[section]], columns$name), ]
+  x$name <- code(x$name)
+  header <- c("Column", "BTS name", "Type", "Unit", "Description")
+  used <- c(TRUE, any(x$raw != "*added*"), TRUE, any(x$unit != ""), TRUE)
+  knitr::kable(x[used], col.names = header[used], row.names = FALSE)
+}
+```
+
+This page describes the `r nrow(columns)` columns of the clean dataset, in which each row is a scheduled flight. Of them, `r nrow(published)` come from the `r nrow(schema)` columns published by BTS, and `r nrow(derived)` are added when cleaning. The remaining `r sum(!schema$kept)` are [not kept](#columns-not-kept).
+
+The tables are generated from `metadata/schema.csv` and `metadata/derived_columns.csv`, the same files that the code uses to clean and validate the data. The definitions are based on those of [BTS](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr).
+
+## How to read the columns
+
+- **Local times** are text in the form `hhmm`, in the time zone of the airport where the event takes place. `2400` is midnight at the end of the day. They have no date: an arrival, or a very late departure, can fall on a day after `flight_date`.
+- **UTC times** end in `_utc` and include the date. Use them to order flights or to compute intervals.
+- **Delays** are in minutes, and negative if the flight was early.
+- **Missing values** mean that the value does not exist, does not apply or, rarely, was not reported. They must not be read as 0. [Data quality](04-data-quality.qmd#missing-values-by-status) shows how many there are in the main columns.
+
+## Flight
+
+```{r}
+#| label: flight
+#| echo: false
+show("flight")
+```
+
+The key of a flight is `flight_date`, `carrier`, `flight_number`, `origin_airport_id`, `dest_airport_id` and `sched_dep_time`. `year` and `month` are not inside the Parquet files but in the names of their folders: `arrow::open_dataset()` adds them, and reading a single file does not.
+
+## Status
+
+```{r}
+#| label: status
+#| echo: false
+show("status")
+```
+
+## Departure
+
+```{r}
+#| label: departure
+#| echo: false
+show("departure")
+```
+
+## Arrival
+
+```{r}
+#| label: arrival
+#| echo: false
+show("arrival")
+```
+
+For diverted flights, `wheels_on`, `arr_time` and `arr_utc` are filled only if the flight reached its destination. Their arrival delay is in `div_arr_delay`.
+
+## Duration
+
+```{r}
+#| label: duration
+#| echo: false
+show("duration")
+```
+
+`actual_elapsed_time` is the sum of `taxi_out`, `air_time` and `taxi_in`. Diverted flights that reached their destination have `div_actual_elapsed_time` instead.
+
+## Causes of delay
+
+```{r}
+#| label: causes
+#| echo: false
+show("causes")
+```
+
+The five causes are filled only for flights with `arr_del15`, and add up to `arr_delay`. The exceptions have `flag_no_cause`.
+
+## Return to the gate
+
+```{r}
+#| label: ground
+#| echo: false
+show("ground")
+```
+
+If a flight returned to the gate and left again, `dep_time` is the time of its last departure and `first_dep_time` that of the first one.
+
+## Diversions
+
+```{r}
+#| label: diversion
+#| echo: false
+show("diversion")
+```
+
+The value 9 of `div_airport_landings` marks flights that landed at another airport, nearly always the origin, but are not counted as diverted. These flights have `flag_air_return`, and the columns of diversion airport 1 are filled for them too.
+
+## Flags
+
+```{r}
+#| label: flags
+#| echo: false
+show("flags")
+```
+
+Flags mark doubtful values, which are kept as published. They are never missing. The [decision log](02-data-cleaning.qmd) gives the evidence for each one.
+
+## Reference tables
+
+These tables are in `data/reference/`. They hold the airports and carriers that appear in the dataset.
+
+### Airports
+
+`r nrow(reference("airports.csv"))` airports. Join them by `airport_id` with `origin_airport_id`, `dest_airport_id`, `div1_airport_id` or `div2_airport_id`, and not by code, because codes change.
+
+```{r}
+#| label: airports
+#| echo: false
+airport_columns <- c(
+  airport_id = "Number assigned by US DOT that identifies an airport over time",
+  latest_code = "Latest airport code; it can differ from the one in use on the date of a flight",
+  name = "Name",
+  city_name = "City",
+  state = "State code",
+  state_fips = "State FIPS code, with leading zero",
+  state_name = "State name",
+  wac = "World area code",
+  city_market_id = "Number assigned by US DOT to the city market, which groups airports serving the same area",
+  latitude = "Latitude, in decimal degrees",
+  longitude = "Longitude, in decimal degrees; negative to the west",
+  time_zone = "IANA name of the time zone"
+)
+stopifnot(identical(names(airport_columns), names(reference("airports.csv"))))
+knitr::kable(
+  data.frame(code(names(airport_columns)), unname(airport_columns)),
+  col.names = c("Column", "Description")
+)
+```
+
+### Carriers
+
+Join them by `carrier`. They are the airlines that operated the flights, which are not always the brands that sold them.
+
+```{r}
+#| label: carriers
+#| echo: false
+carriers <- reference("carriers.csv")
+stopifnot(identical(names(carriers), c("carrier", "carrier_dot_id", "name")))
+knitr::kable(carriers, col.names = c("`carrier`", "`carrier_dot_id`", "`name`"))
+```
+
+### Cancellation codes
+
+```{r}
+#| label: cancellation-codes
+#| echo: false
+codes <- reference("cancellation_codes.csv")
+stopifnot(identical(names(codes), c("cancellation_code", "description")))
+knitr::kable(codes, col.names = c("`cancellation_code`", "`description`"))
+```
+
+## Columns not kept
+
+These columns published by BTS are not in the clean dataset. They can be recovered from the raw files.
+
+```{r}
+#| label: dropped
+#| echo: false
+dropped <- schema[!schema$kept, ]
+# Diversion airports 3 to 5 have the same fields: show them together.
+dropped$shown <- sub("^Div[3-5]", "Div*N*", dropped$raw_name)
+dropped$text <- sub("^Diversion airport [3-5]:", "Diversion airport *N* (3 to 5):", dropped$description)
+unique_rows <- !duplicated(dropped[c("shown", "text", "drop_reason")])
+knitr::kable(
+  dropped[unique_rows, c("shown", "text", "drop_reason")],
+  col.names = c("BTS name", "Description", "Reason"), row.names = FALSE
+)
+```

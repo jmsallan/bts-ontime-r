@@ -1,0 +1,16 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "bts-ontime-r"
+  sidebar:
+    contents:
+      - 01-data-acquisition.qmd
+      - 02-data-cleaning.qmd
+      - 03-data-dictionary.qmd
+      - 04-data-quality.qmd
+
+format:
+  html:
+    toc: true

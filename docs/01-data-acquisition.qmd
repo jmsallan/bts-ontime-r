@@ -1,0 +1,214 @@
+---
+title: "Data acquisition and reading"
+---
+
+```{r}
+#| label: setup
+#| include: false
+root <- ".."
+for (file in c("download.R", "read.R")) source(file.path(root, "R", file))
+cfg <- config::get(file = file.path(root, "config.yml"))
+cfg$paths <- lapply(cfg$paths, \(path) file.path(root, path))
+schema <- read_schema(cfg$paths$schema)
+carrier_names <- utils::read.csv(file.path(cfg$paths$reference, "carriers.csv"))
+periods <- expand.grid(month = cfg$months, year = cfg$years)
+manifest <- merge(periods, read_manifest(cfg$paths$manifest))
+manifest <- manifest[order(manifest$year, manifest$month), ]
+stopifnot(nrow(manifest) == nrow(periods))
+
+# Header of the first file, as published.
+first <- manifest[1, ]
+first_zip <- file.path(
+  cfg$paths$raw, basename(build_url(cfg$source$url_template, first$year, first$month))
+)
+con <- unz(first_zip, first$csv_name, open = "rb")
+header <- parse_header(readLines(con, n = 1, warn = FALSE))
+close(con)
+
+# Read every month once, and keep only the counts used in this page.
+clock_columns <- schema$raw_name[startsWith(schema$unit, "hhmm")]
+read_counts <- function(year, month) {
+  flights <- read_month(year, month, cfg)
+  list(
+    summary = data.frame(
+      year = year, month = month, rows = nrow(flights), columns = ncol(flights),
+      days = length(unique(flights$FlightDate)),
+      carriers = length(unique(flights$Reporting_Airline)),
+      airports = length(unique(c(flights$OriginAirportID, flights$DestAirportID))),
+      memory_mb = as.numeric(utils::object.size(flights)) / 1e6
+    ),
+    missing = colSums(is.na(flights)),
+    at_2400 = colSums(flights[clock_columns] == "2400", na.rm = TRUE),
+    carriers = as.data.frame(
+      table(carrier = flights$Reporting_Airline), responseName = "flights"
+    ) |> cbind(year = year)
+  )
+}
+results <- Map(read_counts, periods$year, periods$month)
+part <- function(name) lapply(results, `[[`, name)
+summaries <- do.call(rbind, part("summary"))
+total_rows <- sum(summaries$rows)
+missing <- Reduce(`+`, part("missing"))
+at_2400 <- Reduce(`+`, part("at_2400"))
+
+number <- function(x, digits = 0) {
+  format(round(x, digits), big.mark = ",", nsmall = digits, trim = TRUE)
+}
+period <- function(data) sprintf("%d-%02d", data$year, data$month)
+```
+
+This page explains where the raw data come from, how the monthly files are downloaded and how they are read into R. What is done with the data afterwards is explained in [Data cleaning](02-data-cleaning.qmd).
+
+Its figures are computed when the page is rendered, by reading `r nrow(periods)` monthly files with `r number(total_rows)` flights (years: `r paste(cfg$years, collapse = ", ")`).
+
+## Source
+
+The data are the [Reporting Carrier On-Time Performance (1987-present)](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr) table of the U.S. Bureau of Transportation Statistics (BTS). Each row is a scheduled domestic flight, reported by the airline that operates it.
+
+BTS publishes one ZIP file per month. Each one contains a CSV file with the flights and a `readme.html` file with the description of the fields.
+
+## Download
+
+`scripts/01_download.R` downloads the months set in `config.yml`, one at a time. Before a file is accepted, `inspect_zip()` checks that it:
+
+- is a ZIP file, and not an error page;
+- contains exactly one CSV for the month requested;
+- is complete: the whole CSV is read and its size compared with the one declared in the ZIP.
+
+`metadata/download_manifest.csv` records the origin, date, size and SHA-256 checksums of each file, and its number of rows. A file already on disk is not downloaded again if its checksum matches. If BTS revises a month, the change is reported and the previous file is kept.
+
+```{r}
+#| label: files
+#| echo: false
+knitr::kable(
+  data.frame(
+    period(manifest), substr(manifest$downloaded_at, 1, 10),
+    number(manifest$bytes / 1e6, 1), number(manifest$n_rows),
+    substr(manifest$csv_sha256, 1, 12)
+  ),
+  col.names = c("Month", "Downloaded", "ZIP (MB)", "Rows", "CSV checksum (start)"),
+  align = "llrrl", row.names = FALSE
+)
+```
+
+## Format of the files
+
+- The first line has the names of the columns. There are `r sum(header != "")` columns with a name and `r sum(header == "")` without one: each line ends with a comma, which creates an empty column at the end.
+- Missing values are empty fields.
+- Minutes, distances and most yes/no indicators are written with decimals, such as `15.00` or `1.00`, although they are whole numbers.
+- Clock times are text in the form `hhmm`, with leading zeros. Midnight at the end of the day is `2400`, which appears `r number(sum(at_2400))` times.
+
+## Reading
+
+`read_month()` in `R/read.R` reads one month directly from its ZIP file, without extracting it to the project. It works in four steps:
+
+1. **Find the file.** The month must be in the manifest and its ZIP file on disk.
+2. **Check the columns.** The header is compared with `metadata/schema.csv`, which describes each column. The unnamed column is the only one that may be absent from the schema, and it is skipped.
+3. **Read with explicit types.** The type of each column comes from the schema. It is never guessed from the data.
+4. **Count the rows.** The number must be the one recorded in the manifest.
+
+Months are read one at a time, because each takes about `r number(mean(summaries$memory_mb))` MB of memory.
+
+### Types
+
+```{r}
+#| label: types
+#| echo: false
+read_as <- c(
+  character = "text", date = "date",
+  integer = "number with decimals", logical = "number with decimals"
+)
+types <- as.data.frame(table(type = schema$type), responseName = "n")
+types$type <- as.character(types$type)
+knitr::kable(
+  data.frame(types$type, types$n, unname(read_as[types$type])),
+  col.names = c("Type in the schema", "Columns", "Read as")
+)
+```
+
+Integers and logical values are read as numbers with decimals because BTS writes many of them that way. They take their final type during cleaning, where a value that does not fit is an error. Clock times are read as text, to keep the leading zeros.
+
+### Errors
+
+Reading stops, and returns no data, in any of these cases:
+
+| Problem | Reason to stop |
+|---|---|
+| A column is unknown, missing or repeated | BTS has changed the table, and the schema must be reviewed |
+| A value does not fit its type | It would become a missing value without notice |
+| A line has too few or too many fields | The file is damaged, or its format has changed |
+| The number of rows is not the one in the manifest | The file is not the one that was checked when it was downloaded |
+
+Reading does not correct, select or rename anything. The result has all the named columns with their original names.
+
+### Example
+
+```{r}
+#| label: example
+#| eval: false
+source("R/download.R")
+source("R/read.R")
+cfg <- config::get(file = "config.yml")
+flights <- read_month(year = 2025, month = 1, cfg)
+```
+
+## Result
+
+All the months were read without errors:
+
+```{r}
+#| label: result
+#| echo: false
+stopifnot(summaries$rows == manifest$n_rows, summaries$columns == nrow(schema))
+knitr::kable(
+  data.frame(
+    period(summaries), number(summaries$rows), number(manifest$n_rows),
+    summaries$columns, summaries$days, summaries$carriers, summaries$airports
+  ),
+  col.names = c(
+    "Month", "Rows read", "Rows in manifest", "Columns", "Days", "Carriers", "Airports"
+  ),
+  align = "lrrrrrr", row.names = FALSE
+)
+```
+
+### Carriers
+
+These are the airlines that reported flights in each year. The set changes over time, so a change in the number of flights is not necessarily a change in traffic.
+
+```{r}
+#| label: carriers
+#| echo: false
+carriers <- stats::aggregate(flights ~ year + carrier, do.call(rbind, part("carriers")), sum)
+carriers <- carriers[order(carriers$year, -carriers$flights), ]
+knitr::kable(
+  data.frame(
+    as.character(carriers$year), as.character(carriers$carrier),
+    carrier_names$name[match(carriers$carrier, carrier_names$carrier)],
+    number(carriers$flights)
+  ),
+  col.names = c("Year", "Code", "Carrier", "Flights"), align = "lllr", row.names = FALSE
+)
+```
+
+### Missing values
+
+Of the `r nrow(schema)` columns, `r sum(missing == 0)` have no missing values and `r sum(missing == total_rows)` are completely empty. Most missing values are not errors: a cancelled flight has no arrival time, and the causes of a delay are given only if the flight arrived 15 minutes late or more.
+
+The table shows the columns kept in the clean dataset that have missing values, except those about diversion airports:
+
+```{r}
+#| label: missing
+#| echo: false
+shown <- schema$raw_name[schema$kept & !grepl("^Div", schema$raw_name)]
+gaps <- missing[shown]
+gaps <- sort(gaps[gaps > 0])
+share <- 100 * gaps / total_rows
+knitr::kable(
+  data.frame(
+    names(gaps), number(gaps),
+    ifelse(share < 0.01, "< 0.01", sprintf("%.2f", share))
+  ),
+  col.names = c("Column", "Missing", "% of flights"), align = "lrr", row.names = FALSE
+)
+```
