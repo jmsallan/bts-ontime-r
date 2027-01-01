@@ -1,0 +1,42 @@
+---
+title: "U.S. flight delays: a clean, documented dataset"
+toc: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+root <- ".."
+for (file in c("download.R", "read.R")) source(file.path(root, "R", file))
+cfg <- config::get(file = file.path(root, "config.yml"))
+cfg$paths <- lapply(cfg$paths, \(path) file.path(root, path))
+periods <- expand.grid(month = cfg$months, year = cfg$years)
+manifest <- merge(read_manifest(cfg$paths$manifest), periods)
+stopifnot(nrow(manifest) == nrow(periods))
+count_rows <- \(name) nrow(utils::read.csv(file.path(cfg$paths$reference, name)))
+columns <- sum(read_schema(cfg$paths$schema)$kept) +
+  nrow(utils::read.csv(cfg$paths$derived_columns))
+```
+
+**bts-ontime-r** is a set of R scripts that download, clean and check the *Reporting Carrier On-Time Performance* data of the U.S. Bureau of Transportation Statistics (BTS). This site documents how the data are processed and what the result contains.
+
+The dataset has `r formatC(sum(manifest$n_rows), format = "d", big.mark = ",")` domestic flights of `r count_rows("carriers.csv")` airlines between `r count_rows("airports.csv")` airports, described in `r columns` columns. It covers `r nrow(periods)` months (years: `r paste(cfg$years, collapse = ", ")`).
+
+## Documentation
+
+- [Data acquisition and reading](01-data-acquisition.qmd): where the files come from, how they are downloaded and read, and how to tell if BTS has changed them.
+- [Data cleaning](02-data-cleaning.qmd): each cleaning decision, with its evidence and the number of flights affected.
+- [Data dictionary](03-data-dictionary.qmd): the meaning, type and unit of every column.
+- [Data quality](04-data-quality.qmd): comparison with the totals published by BTS, missing values, and advice for using the data.
+
+No flight is removed and no value published by BTS is changed. Doubtful values are marked in separate columns.
+
+## Get the data
+
+The dataset is not stored in the repository, because it is large and can be generated again. The [instructions](https://github.com/jmsallan/bts-ontime-r#quick-start) explain how to do it with R.
+
+## Source, citation and license
+
+The data are published by the Bureau of Transportation Statistics, U.S. Department of Transportation. This project is not affiliated with or endorsed by BTS.
+
+To cite this work, use the "Cite this repository" option on [GitHub](https://github.com/jmsallan/bts-ontime-r), and cite BTS as the source of the data as well. The code has an MIT license, and the text a CC BY 4.0 license.

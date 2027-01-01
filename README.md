@@ -6,6 +6,8 @@ A reproducible R pipeline that downloads, cleans and documents the **Reporting C
 
 The current scope is the 12 months of 2025. Years and months are set in [`config.yml`](config.yml).
 
+The documentation is on the [project website](https://jmsallan.github.io/bts-ontime-r/).
+
 ## Status
 
 This project is under development. The clean dataset can already be generated.

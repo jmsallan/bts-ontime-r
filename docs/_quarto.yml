@@ -2,15 +2,32 @@ project:
   type: website
   output-dir: _site
 
+lang: en
+
 website:
   title: "bts-ontime-r"
+  description: "A clean, documented dataset of U.S. flight delays, from the BTS Reporting Carrier On-Time Performance data"
+  site-url: https://jmsallan.github.io/bts-ontime-r/
+  repo-url: https://github.com/jmsallan/bts-ontime-r
+  repo-subdir: docs
+  repo-actions: [source, issue]
   sidebar:
+    tools:
+      - icon: github
+        href: https://github.com/jmsallan/bts-ontime-r
+        text: Source code on GitHub
     contents:
+      - href: index.qmd
+        text: Home
       - 01-data-acquisition.qmd
       - 02-data-cleaning.qmd
       - 03-data-dictionary.qmd
       - 04-data-quality.qmd
+  page-footer:
+    left: "Jose M Sallan. Text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+    right: "Data: [Bureau of Transportation Statistics](https://www.transtats.bts.gov/), U.S. Department of Transportation."
 
 format:
   html:
     toc: true
+    css: styles.css

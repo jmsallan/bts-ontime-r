@@ -50,7 +50,8 @@ Everything in the repository is in English: code, comments, documentation, commi
 │   ├── raw/                   # monthly ZIPs as downloaded; NOT committed
 │   ├── processed/             # Parquet, partitioned by year and month; NOT committed
 │   └── reference/             # small lookups (carriers, airports, time zones); committed
-├── docs/                      # Quarto sources
+├── docs/                      # Quarto sources of the website
+│   ├── index.qmd              # home page
 │   ├── 01-data-acquisition.qmd
 │   ├── 02-data-cleaning.qmd   # includes the decision log
 │   ├── 03-data-dictionary.qmd # generated from schema.csv and derived_columns.csv
@@ -68,6 +69,7 @@ Rscript scripts/run_all.R
 Rscript scripts/01_download.R --year=2025 --month=1   # one month; add --force to download again
 Rscript -e 'testthat::test_dir("tests/testthat")'
 quarto render docs
+quarto publish gh-pages docs   # publish the website; only when the maintainer asks
 ```
 
 ## Data source

@@ -1,5 +1,6 @@
 ---
 title: "Data dictionary"
+body-classes: dictionary
 ---
 
 ```{r}
@@ -19,10 +20,10 @@ code <- \(x) paste0("`", x, "`")
 published <- schema[schema$kept, ]
 columns <- data.frame(
   name = c(published$clean_name, derived$clean_name),
-  raw = c(code(published$raw_name), rep("*added*", nrow(derived))),
+  description = c(published$description, derived$description),
   type = c(published$type, derived$type),
   unit = blank(c(published$unit, derived$unit)),
-  description = c(published$description, derived$description)
+  raw = c(code(published$raw_name), rep("*added*", nrow(derived)))
 )
 
 # Columns shown in each section of this page. Each one must appear exactly once.
@@ -51,8 +52,8 @@ stopifnot(identical(sort(unlist(sections, use.names = FALSE)), sort(columns$name
 show <- function(section) {
   x <- columns[match(sections[[section]], columns$name), ]
   x$name <- code(x$name)
-  header <- c("Column", "BTS name", "Type", "Unit", "Description")
-  used <- c(TRUE, any(x$raw != "*added*"), TRUE, any(x$unit != ""), TRUE)
+  header <- c("Column", "Description", "Type", "Unit", "BTS name")
+  used <- c(TRUE, TRUE, TRUE, any(x$unit != ""), any(x$raw != "*added*"))
   knitr::kable(x[used], col.names = header[used], row.names = FALSE)
 }
 ```
