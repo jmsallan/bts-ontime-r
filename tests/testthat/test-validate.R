@@ -71,6 +71,13 @@ test_that("inconsistent values are detected", {
     failed(change("carrier_delay", late, 9999L)),
     "causes add up to the arrival delay, unless flagged"
   )
+  missing <- "flights 15 minutes late or more have the five causes, unless flagged"
+  expect_equal(failed(change("carrier_delay", late, NA)), missing)
+  without_causes <- clean
+  without_causes[late, grep("^(carrier|weather|nas|security|late_aircraft)_delay$", names(clean))] <- NA
+  expect_equal(failed(without_causes), missing)
+  without_causes$flag_no_cause[late] <- TRUE
+  expect_equal(failed(without_causes), character())
   expect_equal(
     failed(change("dep_del15", on_time, NA)), "delay indicators agree with the delays"
   )

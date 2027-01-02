@@ -1,4 +1,184 @@
 "year","month","check","failures","passed"
+2024,1,"columns and types are the documented ones",0,TRUE
+2024,1,"rows are those of the raw file",0,TRUE
+2024,1,"dates are in the month of the file",0,TRUE
+2024,1,"every day of the month is present",0,TRUE
+2024,1,"the key of each flight is unique",0,TRUE
+2024,1,"status is a known value",0,TRUE
+2024,1,"only cancelled flights have a cancellation code",0,TRUE
+2024,1,"delay indicators agree with the delays",0,TRUE
+2024,1,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,1,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,1,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,1,"every flight has a scheduled departure in UTC",0,TRUE
+2024,1,"flags are never missing",0,TRUE
+2024,1,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,1,"status agrees with the BTS indicators",0,TRUE
+2024,2,"columns and types are the documented ones",0,TRUE
+2024,2,"rows are those of the raw file",0,TRUE
+2024,2,"dates are in the month of the file",0,TRUE
+2024,2,"every day of the month is present",0,TRUE
+2024,2,"the key of each flight is unique",0,TRUE
+2024,2,"status is a known value",0,TRUE
+2024,2,"only cancelled flights have a cancellation code",0,TRUE
+2024,2,"delay indicators agree with the delays",0,TRUE
+2024,2,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,2,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,2,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,2,"every flight has a scheduled departure in UTC",0,TRUE
+2024,2,"flags are never missing",0,TRUE
+2024,2,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,2,"status agrees with the BTS indicators",0,TRUE
+2024,3,"columns and types are the documented ones",0,TRUE
+2024,3,"rows are those of the raw file",0,TRUE
+2024,3,"dates are in the month of the file",0,TRUE
+2024,3,"every day of the month is present",0,TRUE
+2024,3,"the key of each flight is unique",0,TRUE
+2024,3,"status is a known value",0,TRUE
+2024,3,"only cancelled flights have a cancellation code",0,TRUE
+2024,3,"delay indicators agree with the delays",0,TRUE
+2024,3,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,3,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,3,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,3,"every flight has a scheduled departure in UTC",0,TRUE
+2024,3,"flags are never missing",0,TRUE
+2024,3,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,3,"status agrees with the BTS indicators",0,TRUE
+2024,4,"columns and types are the documented ones",0,TRUE
+2024,4,"rows are those of the raw file",0,TRUE
+2024,4,"dates are in the month of the file",0,TRUE
+2024,4,"every day of the month is present",0,TRUE
+2024,4,"the key of each flight is unique",0,TRUE
+2024,4,"status is a known value",0,TRUE
+2024,4,"only cancelled flights have a cancellation code",0,TRUE
+2024,4,"delay indicators agree with the delays",0,TRUE
+2024,4,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,4,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,4,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,4,"every flight has a scheduled departure in UTC",0,TRUE
+2024,4,"flags are never missing",0,TRUE
+2024,4,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,4,"status agrees with the BTS indicators",0,TRUE
+2024,5,"columns and types are the documented ones",0,TRUE
+2024,5,"rows are those of the raw file",0,TRUE
+2024,5,"dates are in the month of the file",0,TRUE
+2024,5,"every day of the month is present",0,TRUE
+2024,5,"the key of each flight is unique",0,TRUE
+2024,5,"status is a known value",0,TRUE
+2024,5,"only cancelled flights have a cancellation code",0,TRUE
+2024,5,"delay indicators agree with the delays",0,TRUE
+2024,5,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,5,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,5,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,5,"every flight has a scheduled departure in UTC",0,TRUE
+2024,5,"flags are never missing",0,TRUE
+2024,5,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,5,"status agrees with the BTS indicators",0,TRUE
+2024,6,"columns and types are the documented ones",0,TRUE
+2024,6,"rows are those of the raw file",0,TRUE
+2024,6,"dates are in the month of the file",0,TRUE
+2024,6,"every day of the month is present",0,TRUE
+2024,6,"the key of each flight is unique",0,TRUE
+2024,6,"status is a known value",0,TRUE
+2024,6,"only cancelled flights have a cancellation code",0,TRUE
+2024,6,"delay indicators agree with the delays",0,TRUE
+2024,6,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,6,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,6,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,6,"every flight has a scheduled departure in UTC",0,TRUE
+2024,6,"flags are never missing",0,TRUE
+2024,6,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,6,"status agrees with the BTS indicators",0,TRUE
+2024,7,"columns and types are the documented ones",0,TRUE
+2024,7,"rows are those of the raw file",0,TRUE
+2024,7,"dates are in the month of the file",0,TRUE
+2024,7,"every day of the month is present",0,TRUE
+2024,7,"the key of each flight is unique",0,TRUE
+2024,7,"status is a known value",0,TRUE
+2024,7,"only cancelled flights have a cancellation code",0,TRUE
+2024,7,"delay indicators agree with the delays",0,TRUE
+2024,7,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,7,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,7,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,7,"every flight has a scheduled departure in UTC",0,TRUE
+2024,7,"flags are never missing",0,TRUE
+2024,7,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,7,"status agrees with the BTS indicators",0,TRUE
+2024,8,"columns and types are the documented ones",0,TRUE
+2024,8,"rows are those of the raw file",0,TRUE
+2024,8,"dates are in the month of the file",0,TRUE
+2024,8,"every day of the month is present",0,TRUE
+2024,8,"the key of each flight is unique",0,TRUE
+2024,8,"status is a known value",0,TRUE
+2024,8,"only cancelled flights have a cancellation code",0,TRUE
+2024,8,"delay indicators agree with the delays",0,TRUE
+2024,8,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,8,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,8,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,8,"every flight has a scheduled departure in UTC",0,TRUE
+2024,8,"flags are never missing",0,TRUE
+2024,8,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,8,"status agrees with the BTS indicators",0,TRUE
+2024,9,"columns and types are the documented ones",0,TRUE
+2024,9,"rows are those of the raw file",0,TRUE
+2024,9,"dates are in the month of the file",0,TRUE
+2024,9,"every day of the month is present",0,TRUE
+2024,9,"the key of each flight is unique",0,TRUE
+2024,9,"status is a known value",0,TRUE
+2024,9,"only cancelled flights have a cancellation code",0,TRUE
+2024,9,"delay indicators agree with the delays",0,TRUE
+2024,9,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,9,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,9,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,9,"every flight has a scheduled departure in UTC",0,TRUE
+2024,9,"flags are never missing",0,TRUE
+2024,9,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,9,"status agrees with the BTS indicators",0,TRUE
+2024,10,"columns and types are the documented ones",0,TRUE
+2024,10,"rows are those of the raw file",0,TRUE
+2024,10,"dates are in the month of the file",0,TRUE
+2024,10,"every day of the month is present",0,TRUE
+2024,10,"the key of each flight is unique",0,TRUE
+2024,10,"status is a known value",0,TRUE
+2024,10,"only cancelled flights have a cancellation code",0,TRUE
+2024,10,"delay indicators agree with the delays",0,TRUE
+2024,10,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,10,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,10,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,10,"every flight has a scheduled departure in UTC",0,TRUE
+2024,10,"flags are never missing",0,TRUE
+2024,10,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,10,"status agrees with the BTS indicators",0,TRUE
+2024,11,"columns and types are the documented ones",0,TRUE
+2024,11,"rows are those of the raw file",0,TRUE
+2024,11,"dates are in the month of the file",0,TRUE
+2024,11,"every day of the month is present",0,TRUE
+2024,11,"the key of each flight is unique",0,TRUE
+2024,11,"status is a known value",0,TRUE
+2024,11,"only cancelled flights have a cancellation code",0,TRUE
+2024,11,"delay indicators agree with the delays",0,TRUE
+2024,11,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,11,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,11,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,11,"every flight has a scheduled departure in UTC",0,TRUE
+2024,11,"flags are never missing",0,TRUE
+2024,11,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,11,"status agrees with the BTS indicators",0,TRUE
+2024,12,"columns and types are the documented ones",0,TRUE
+2024,12,"rows are those of the raw file",0,TRUE
+2024,12,"dates are in the month of the file",0,TRUE
+2024,12,"every day of the month is present",0,TRUE
+2024,12,"the key of each flight is unique",0,TRUE
+2024,12,"status is a known value",0,TRUE
+2024,12,"only cancelled flights have a cancellation code",0,TRUE
+2024,12,"delay indicators agree with the delays",0,TRUE
+2024,12,"causes are given only for flights 15 minutes late or more",0,TRUE
+2024,12,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
+2024,12,"causes add up to the arrival delay, unless flagged",0,TRUE
+2024,12,"every flight has a scheduled departure in UTC",0,TRUE
+2024,12,"flags are never missing",0,TRUE
+2024,12,"no airport has schedules that suggest a wrong time zone",0,TRUE
+2024,12,"status agrees with the BTS indicators",0,TRUE
 2025,1,"columns and types are the documented ones",0,TRUE
 2025,1,"rows are those of the raw file",0,TRUE
 2025,1,"dates are in the month of the file",0,TRUE
@@ -8,6 +188,7 @@
 2025,1,"only cancelled flights have a cancellation code",0,TRUE
 2025,1,"delay indicators agree with the delays",0,TRUE
 2025,1,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,1,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,1,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,1,"every flight has a scheduled departure in UTC",0,TRUE
 2025,1,"flags are never missing",0,TRUE
@@ -22,6 +203,7 @@
 2025,2,"only cancelled flights have a cancellation code",0,TRUE
 2025,2,"delay indicators agree with the delays",0,TRUE
 2025,2,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,2,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,2,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,2,"every flight has a scheduled departure in UTC",0,TRUE
 2025,2,"flags are never missing",0,TRUE
@@ -36,6 +218,7 @@
 2025,3,"only cancelled flights have a cancellation code",0,TRUE
 2025,3,"delay indicators agree with the delays",0,TRUE
 2025,3,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,3,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,3,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,3,"every flight has a scheduled departure in UTC",0,TRUE
 2025,3,"flags are never missing",0,TRUE
@@ -50,6 +233,7 @@
 2025,4,"only cancelled flights have a cancellation code",0,TRUE
 2025,4,"delay indicators agree with the delays",0,TRUE
 2025,4,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,4,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,4,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,4,"every flight has a scheduled departure in UTC",0,TRUE
 2025,4,"flags are never missing",0,TRUE
@@ -64,6 +248,7 @@
 2025,5,"only cancelled flights have a cancellation code",0,TRUE
 2025,5,"delay indicators agree with the delays",0,TRUE
 2025,5,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,5,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,5,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,5,"every flight has a scheduled departure in UTC",0,TRUE
 2025,5,"flags are never missing",0,TRUE
@@ -78,6 +263,7 @@
 2025,6,"only cancelled flights have a cancellation code",0,TRUE
 2025,6,"delay indicators agree with the delays",0,TRUE
 2025,6,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,6,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,6,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,6,"every flight has a scheduled departure in UTC",0,TRUE
 2025,6,"flags are never missing",0,TRUE
@@ -92,6 +278,7 @@
 2025,7,"only cancelled flights have a cancellation code",0,TRUE
 2025,7,"delay indicators agree with the delays",0,TRUE
 2025,7,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,7,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,7,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,7,"every flight has a scheduled departure in UTC",0,TRUE
 2025,7,"flags are never missing",0,TRUE
@@ -106,6 +293,7 @@
 2025,8,"only cancelled flights have a cancellation code",0,TRUE
 2025,8,"delay indicators agree with the delays",0,TRUE
 2025,8,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,8,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,8,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,8,"every flight has a scheduled departure in UTC",0,TRUE
 2025,8,"flags are never missing",0,TRUE
@@ -120,6 +308,7 @@
 2025,9,"only cancelled flights have a cancellation code",0,TRUE
 2025,9,"delay indicators agree with the delays",0,TRUE
 2025,9,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,9,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,9,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,9,"every flight has a scheduled departure in UTC",0,TRUE
 2025,9,"flags are never missing",0,TRUE
@@ -134,6 +323,7 @@
 2025,10,"only cancelled flights have a cancellation code",0,TRUE
 2025,10,"delay indicators agree with the delays",0,TRUE
 2025,10,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,10,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,10,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,10,"every flight has a scheduled departure in UTC",0,TRUE
 2025,10,"flags are never missing",0,TRUE
@@ -148,6 +338,7 @@
 2025,11,"only cancelled flights have a cancellation code",0,TRUE
 2025,11,"delay indicators agree with the delays",0,TRUE
 2025,11,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,11,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,11,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,11,"every flight has a scheduled departure in UTC",0,TRUE
 2025,11,"flags are never missing",0,TRUE
@@ -162,6 +353,7 @@
 2025,12,"only cancelled flights have a cancellation code",0,TRUE
 2025,12,"delay indicators agree with the delays",0,TRUE
 2025,12,"causes are given only for flights 15 minutes late or more",0,TRUE
+2025,12,"flights 15 minutes late or more have the five causes, unless flagged",0,TRUE
 2025,12,"causes add up to the arrival delay, unless flagged",0,TRUE
 2025,12,"every flight has a scheduled departure in UTC",0,TRUE
 2025,12,"flags are never missing",0,TRUE

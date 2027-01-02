@@ -47,6 +47,11 @@ count_month <- function(year, month) {
     return_no_arrival = count(x$flag_air_return & completed & is.na(x$arr_time)),
     no_cause_return = count(x$flag_no_cause & x$flag_air_return),
     with_causes = count(!is.na(x$carrier_delay)),
+    causes_missing = count(x$flag_no_cause & is.na(x$carrier_delay)),
+    diversion_no_landing = count(
+      x$status != "diverted" & !is.na(x$div1_airport) & is.na(x$div1_wheels_on)
+    ),
+    schedule_diverted = count(x$flag_schedule & x$status == "diverted"),
     short_schedule = count(x$sched_elapsed_time < 15),
     no_schedule = count(is.na(x$sched_elapsed_time)),
     clock_near_change = count(x$flag_clock & near_change),
@@ -117,21 +122,21 @@ The results are converted back to local time and compared with the clock times r
 ### 2. Landing elsewhere without being diverted (`flag_air_return`)
 
 - **Issue:** some flights have a diversion airport but are not counted as diverted. In nearly all of them `div_airport_landings` is 9, which is a code and not a count.
-- **Evidence:** the diversion airport is the origin in `r n("return_to_origin")` of them: the aircraft took off and came back. `r n("return_cancelled")` were finally cancelled and `r n("return_completed")` are counted as completed. In completed flights, `air_time` includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: `r n("return_no_arrival")`.
-- **Decision:** keep the status given by BTS and flag the flight. Do not use `air_time` in flagged flights.
+- **Evidence:** the diversion airport is the origin in `r n("return_to_origin")` of them: the aircraft took off and came back. `r n("return_cancelled")` were finally cancelled and `r n("return_completed")` are counted as completed. In completed flights, `air_time` includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: `r n("return_no_arrival")`. Another `r n("diversion_no_landing")` flights have a diversion airport but no landing time there. Nothing else suggests that they landed on the way: the number of landings is missing too, and their air time is normal for the route.
+- **Decision:** keep the status given by BTS and flag the flight if it has a landing time at the diversion airport. Do not use `air_time` in flagged flights.
 - **Flights affected:** `r n("flag_air_return")`.
 
 ### 3. Delay without a cause (`flag_no_cause`)
 
-- **Issue:** the causes of a delay must add up to the arrival delay, but in some flights the five are 0.
-- **Evidence:** of `r n("with_causes")` flights with causes, `r n("flag_no_cause")` have all of them at 0. `r n("no_cause_return")` of these also returned to the origin (rule 2).
-- **Decision:** flag the flight. The 0 means that the cause was not reported, but it is kept. The delay is not shared out among causes.
+- **Issue:** the causes of a delay must add up to the arrival delay, but in some flights the five are 0 or missing.
+- **Evidence:** the `r n("flag_no_cause")` flights affected arrived 15 minutes late or more. In `r n("causes_missing")` of them the causes are missing, and in the others they are 0. `r n("with_causes")` flights have their causes filled in, these zeros included. `r n("no_cause_return")` of the flights affected also landed elsewhere (rule 2).
+- **Decision:** flag the flight. Both the 0 and the missing value mean that the cause was not reported, and they are kept as published. The delay is not shared out among causes.
 - **Flights affected:** `r n("flag_no_cause")`.
 
 ### 4. Inconsistent schedule (`flag_schedule`)
 
 - **Issue:** the scheduled departure plus the scheduled elapsed time does not always give the scheduled arrival time.
-- **Evidence:** this includes `r n("no_schedule")` flights without a scheduled elapsed time and `r n("short_schedule")` in which it is under 15 minutes or negative. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.
+- **Evidence:** this includes `r n("no_schedule")` flights without a scheduled elapsed time and `r n("short_schedule")` in which it is under 15 minutes or negative. `r n("schedule_diverted")` of the flights were diverted. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.
 - **Decision:** flag the flight and do not correct it. `sched_arr_utc` is missing if there is no scheduled elapsed time.
 - **Flights affected:** `r n("flag_schedule")`.
 
@@ -191,7 +196,7 @@ knitr::kable(
 )
 ```
 
-A wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The last but one check looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with `flag_schedule`.
+A wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The check of time zones looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with `flag_schedule`.
 
 `scripts/04_validate.R` repeats the checks that do not need the raw files on the saved Parquet files.
 

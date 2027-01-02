@@ -71,8 +71,10 @@ validate_month <- function(flights, year, month, n_rows, expected, raw = NULL) {
     "delay indicators agree with the delays" =
       sum(!same(flights$arr_del15, flights$arr_delay >= 15)) +
         sum(!same(flights$dep_del15, flights$dep_delay >= 15)),
-    "causes are given only for flights 15 minutes late or more" = sum(
-      given != ifelse(late, 5, 0)
+    "causes are given only for flights 15 minutes late or more" = sum(given > 0 & !late),
+    "flights 15 minutes late or more have the five causes, unless flagged" = sum(
+      late & given != 5 & !(flights$flag_no_cause & given == 0),
+      na.rm = TRUE
     ),
     "causes add up to the arrival delay, unless flagged" = sum(
       late & !flights$flag_no_cause & rowSums(causes) != flights$arr_delay,

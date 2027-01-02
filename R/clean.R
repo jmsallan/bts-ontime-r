@@ -50,20 +50,24 @@ apply_schema <- function(flights, schema) {
 
 #' Flights that landed at a diversion airport but are not counted as diverted
 #'
-#' Nearly all of them returned to the origin airport.
+#' Nearly all of them returned to the origin airport. If there is no landing time
+#' at the diversion airport, there is no sign that the flight landed there.
 #'
 #' @param flights Flights with clean names.
 flag_air_return <- function(flights) {
-  flights$status != "diverted" & !is.na(flights$div1_airport)
+  flights$status != "diverted" & !is.na(flights$div1_airport) &
+    !is.na(flights$div1_wheels_on)
 }
 
-#' Delayed flights with the five causes at 0
+#' Delayed flights with the five causes at 0 or missing
 #'
 #' @param flights Flights with clean names.
 flag_no_cause <- function(flights) {
-  total <- flights$carrier_delay + flights$weather_delay + flights$nas_delay +
-    flights$security_delay + flights$late_aircraft_delay
-  (total == 0) %in% TRUE
+  causes <- flights[c(
+    "carrier_delay", "weather_delay", "nas_delay", "security_delay", "late_aircraft_delay"
+  )]
+  none_given <- rowSums(!is.na(causes)) == 0
+  (rowSums(causes) == 0) %in% TRUE | (none_given & flights$arr_del15 %in% TRUE)
 }
 
 #' Flights with an average air speed over 700 mph

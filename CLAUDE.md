@@ -4,7 +4,7 @@
 
 Reproducible R pipeline that downloads, cleans and documents the **Reporting Carrier On-Time Performance (1987-present)** table of the U.S. Bureau of Transportation Statistics (BTS), as a basis for air transport delay analysis.
 
-- **Current scope:** the 12 months of 2025.
+- **Current scope:** the 24 months of 2024 and 2025.
 - **Next:** other years. Never hard-code a year; years and months come from `config.yml`.
 - **Out of scope:** delay modelling. This repository ends at a clean, documented dataset.
 
@@ -124,6 +124,7 @@ These are the easy mistakes. Read them before touching cleaning code.
 - Keep them in the dataset, with a `status` column: `completed`, `cancelled`, `diverted`.
 - Their missing times are structural. Never drop rows with a blanket `na.omit()` or `drop_na()`, and never impute.
 - `CancellationCode`: A = carrier, B = weather, C = NAS, D = security. Confirm against the BTS lookup table.
+- A flight that is not diverted can have `Div1Airport` without `Div1WheelsOn`: there is no sign that it landed there (2 flights of 2024).
 - `DivAirportLandings == 9` is a code, not a count: the flight landed elsewhere, nearly always back at its origin, and is not counted as diverted. If it was completed, `AirTime` includes time on the ground.
 - Diverted flights have no `ActualElapsedTime`. If they reached their destination, use `DivActualElapsedTime` and `DivArrDelay`. Diversion fields exist from October 2008.
 
@@ -134,16 +135,16 @@ These are the easy mistakes. Read them before touching cleaning code.
 - Reporting carriers operate the flight; they are not necessarily the brand that sold it.
 - Candidate key: `FlightDate`, `Reporting_Airline`, `Flight_Number_Reporting_Airline`, `OriginAirportID`, `DestAirportID`, `CRSDepTime`. Test its uniqueness; do not assume it.
 
-## Confirmed on the 2025 files
+## Confirmed on the files of 2024 and 2025
 
-Checked on the 12 monthly files of 2025 (7,001,619 rows). Other years may differ: the validation of each month must still test the last two points.
+Checked on the 24 monthly files (7,079,061 rows in 2024 and 7,001,619 in 2025). Other years may differ: the validation of each month must still test the last two points.
 
 - The URL template and the CSV name are correct. The ZIP also contains a `readme.html`.
 - The CSV has 109 named columns, plus an empty, unnamed last column created by a trailing comma. Drop that column when reading.
 - The file contains only ASCII characters. Read it as UTF-8.
-- `2400` appears in the actual times and, rarely, in the scheduled ones: `CRSDepTime` in 1 flight (July) and `CRSArrTime` in 2 (August). `0000` does not appear.
+- `2400` appears in the actual times and, rarely, in the scheduled ones: `CRSDepTime` in 1 flight of each year and `CRSArrTime` in 2 of 2025. `0000` does not appear.
 - `ArrDel15` is empty for every cancelled or diverted flight. Do not treat these flights as on time.
-- Cause fields are filled for all flights with `ArrDel15 == 1` and for no others. They sum to `ArrDelay` except in 14 of 1,534,638 flights (September to November, all `WN`), where the five causes are 0. Flag these flights; do not correct them silently.
+- Cause fields are filled only for flights with `ArrDel15 == 1`, and sum to `ArrDelay`. The exceptions are 14 flights of 2025 (September to November, all `WN`), where the five causes are 0, and 2 of 2024 (July, both `F9`), where they are missing. Flag these flights; do not correct them silently.
 - The candidate key is unique within each month.
 
 ## Cleaning rules

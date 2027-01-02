@@ -1,6 +1,6 @@
 # Test fixtures
 
-`on_time_2025_sample.csv` holds real lines of the monthly BTS files of 2025, copied without changes below the original header. They were chosen to cover the cases in this table. A flight can also be an example of other cases.
+`on_time_2024_sample.csv` and `on_time_2025_sample.csv` hold real lines of the monthly BTS files of each year, copied without changes below the original header. They were chosen to cover the cases in this table. A flight can also be an example of other cases.
 
 | Case | Flights |
 |---|---|
@@ -13,6 +13,7 @@
 | completed, `DivAirportLandings` is 9 | 2025-01-01 OO 4066 MSP-BIS |
 | completed, `DivAirportLandings` is empty | 2025-09-06 YX 5859 JFK-MVY |
 | delayed, but the five causes are 0 | 2025-09-08 WN 1671 FLL-BWI; 2025-10-30 WN 3884 LAS-SAN |
+| delayed, but the five causes are empty; diversion airport without a landing time | 2024-07-10 F9 1665 BWI-MIA; 2024-07-15 F9 3470 IAH-MCO |
 | `DepTime` is 2400 | 2025-01-10 AA 333 MIA-JAX |
 | `ArrTime` is 2400 | 2025-01-26 AA 376 MIA-ORD |
 | `CRSDepTime` is 2400 | 2025-07-24 OO 6512 DSM-ORD |

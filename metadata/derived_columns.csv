@@ -8,6 +8,6 @@ flag_day_shift,logical,,"Was the reported delay counted from the start of the da
 flag_dst,logical,,"Is the scheduled departure a local time repeated or skipped when clocks change?"
 flag_schedule,logical,,"Is the schedule inconsistent? The scheduled elapsed time is missing, is under 15 minutes or disagrees with the scheduled arrival time"
 flag_clock,logical,,"Do the actual clock times disagree with the delay or the elapsed time, or is the elapsed time negative?"
-flag_air_return,logical,,"Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? If it was completed, air_time includes time on the ground"
-flag_no_cause,logical,,"Is the arrival delay of 15 minutes or more, with the five causes at 0?"
+flag_air_return,logical,,"Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? There must be a landing time there. If it was completed, air_time includes time on the ground"
+flag_no_cause,logical,,"Is the arrival delay of 15 minutes or more, with the five causes at 0 or missing?"
 flag_speed,logical,,"Is the average speed, distance over air_time, above 700 mph?"

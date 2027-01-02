@@ -1,4 +1,4 @@
-# Cleaning rules, tested on real rows of the 2025 files (see fixtures/README.md).
+# Cleaning rules, tested on real rows of the files of 2024 and 2025 (see fixtures/README.md).
 for (file in c("read.R", "datetime.R", "clean.R")) {
   source(testthat::test_path("..", "..", "R", file), local = TRUE)
 }
@@ -6,10 +6,12 @@ root <- testthat::test_path("..", "..")
 schema <- read_schema(file.path(root, "metadata", "schema.csv"))
 derived <- utils::read.csv(file.path(root, "metadata", "derived_columns.csv"))
 airports <- utils::read.csv(file.path(root, "data", "reference", "airports.csv"))
-raw <- read_raw_csv(
-  function() file(testthat::test_path("fixtures", "on_time_2025_sample.csv"), open = "rb"),
-  schema
-)
+raw <- do.call(rbind, lapply(
+  c("on_time_2024_sample.csv", "on_time_2025_sample.csv"),
+  \(name) read_raw_csv(
+    function() file(testthat::test_path("fixtures", name), open = "rb"), schema
+  )
+))
 clean <- clean_month(raw, schema, airports)
 
 # The flight with the given date, carrier, number and origin.
@@ -85,6 +87,11 @@ test_that("rule 2: landings elsewhere that are not diversions are flagged", {
   expect_true(flight("2025-01-29", "AA", 2897, "MIA")$flag_air_return)
   expect_true(flight("2025-09-06", "YX", 5859, "JFK")$flag_air_return)
   expect_false(any(clean$flag_air_return[clean$status == "diverted"]))
+  # A diversion airport without a landing time: the flight did not land there.
+  x <- flight("2024-07-10", "F9", 1665, "BWI")
+  expect_equal(x$div1_airport, "BWI")
+  expect_false(x$flag_air_return)
+  expect_false(flight("2024-07-15", "F9", 3470, "IAH")$flag_air_return)
 })
 
 test_that("rule 3: delays without a cause are flagged", {
@@ -92,6 +99,12 @@ test_that("rule 3: delays without a cause are flagged", {
   expect_true(x$flag_no_cause)
   expect_equal(x$carrier_delay, 0L)
   expect_false(flight("2025-01-01", "AA", 1, "JFK")$flag_no_cause)
+  # The causes can also be missing. They are not replaced with 0.
+  x <- flight("2024-07-10", "F9", 1665, "BWI")
+  expect_true(x$flag_no_cause)
+  expect_true(is.na(x$carrier_delay))
+  expect_true(flight("2024-07-15", "F9", 3470, "IAH")$flag_no_cause)
+  expect_false(any(clean$flag_no_cause[!clean$arr_del15 %in% TRUE]))
 })
 
 test_that("rule 4: inconsistent schedules are flagged", {

@@ -78,7 +78,7 @@ differences <- data.frame(
 figures <- as.matrix(differences[-(1:2)])
 ```
 
-BTS publishes monthly totals in [On-Time Performance - Reporting Operating Carrier Flight Delays at a Glance](https://www.transtats.bts.gov/HomeDrillChart.asp). They refer to reporting carriers, like this dataset, and not to marketing carriers. The totals for all airports and carriers were copied by hand on 1 January 2027 to `metadata/bts_published_totals.csv`. To see them, open the monthly page of any year, choose the year and either arrivals or departures in its filters, and press *Recalculate*. To add a year to this comparison, add its rows to the file.
+BTS publishes monthly totals in [On-Time Performance - Reporting Operating Carrier Flight Delays at a Glance](https://www.transtats.bts.gov/HomeDrillChart.asp). They refer to reporting carriers, like this dataset, and not to marketing carriers. The totals for all airports and carriers were copied by hand in January 2027 to `metadata/bts_published_totals.csv`. To see them, open the monthly page of any year, choose the year and either arrivals or departures in its filters, and press *Recalculate*. To add a year to this comparison, add its rows to the file.
 
 The table shows our figures minus those of BTS. `r sum(figures == 0)` of the `r length(figures)` figures compared are equal, and the largest difference is of `r max(abs(figures))` flight.
 
