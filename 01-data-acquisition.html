@@ -230,7 +230,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This page explains where the raw data come from, how the monthly files are downloaded and how they are read into R. What is done with the data afterwards is explained in <a href="./02-data-cleaning.html">Data cleaning</a>.</p>
-<p>Its figures are computed when the page is rendered, by reading 12 monthly files with 7,001,619 flights (years: 2025).</p>
+<p>Its figures are computed when the page is rendered, by reading 24 monthly files with 14,080,680 flights (years: 2024, 2025).</p>
 <section id="source" class="level2">
 <h2 class="anchored" data-anchor-id="source">Source</h2>
 <p>The data are the <a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&amp;QO_fu146_anzr=b0-gvzr">Reporting Carrier On-Time Performance (1987-present)</a> table of the U.S. Bureau of Transportation Statistics (BTS). Each row is a scheduled domestic flight, reported by the airline that operates it.</p>
@@ -242,7 +242,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>is a ZIP file, and not an error page;</li>
 <li>contains exactly one CSV for the month requested;</li>
-<li>is complete: the whole CSV is read and its size compared with the one declared in the ZIP.</li>
+<li>is complete and undamaged: the whole CSV is read, and its size and CRC-32 checksum are compared with those declared in the ZIP.</li>
 </ul>
 <p><code>metadata/download_manifest.csv</code> records the origin, date, size and SHA-256 checksums of each file, and its number of rows. A file already on disk is not downloaded again if its checksum matches. If BTS revises a month, the change is reported and the previous file is kept.</p>
 <div class="cell">
@@ -258,6 +258,90 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td style="text-align: left;">2024-01</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">27.6</td>
+<td style="text-align: right;">547,271</td>
+<td style="text-align: left;">e92febedf6cd</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-02</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">25.1</td>
+<td style="text-align: right;">519,221</td>
+<td style="text-align: left;">93124efb0044</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-03</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">29.3</td>
+<td style="text-align: right;">591,767</td>
+<td style="text-align: left;">921fb78d9f7e</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-04</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">28.5</td>
+<td style="text-align: right;">582,185</td>
+<td style="text-align: left;">80f5e471ba0a</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-05</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">31.1</td>
+<td style="text-align: right;">609,743</td>
+<td style="text-align: left;">c3d4c4287efb</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-06</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">31.2</td>
+<td style="text-align: right;">611,132</td>
+<td style="text-align: left;">a96a696f4e19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-07</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">34.4</td>
+<td style="text-align: right;">634,613</td>
+<td style="text-align: left;">08894d7a2114</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-08</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">30.9</td>
+<td style="text-align: right;">619,025</td>
+<td style="text-align: left;">a154c46b18d8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-09</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">28.4</td>
+<td style="text-align: right;">582,622</td>
+<td style="text-align: left;">2777b29a7d63</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-10</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">29.4</td>
+<td style="text-align: right;">615,497</td>
+<td style="text-align: left;">23fdedaa4333</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-11</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">28.1</td>
+<td style="text-align: right;">575,404</td>
+<td style="text-align: left;">8698d2904504</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-12</td>
+<td style="text-align: left;">2027-01-02</td>
+<td style="text-align: right;">30.2</td>
+<td style="text-align: right;">590,581</td>
+<td style="text-align: left;">7900dd58227d</td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;">2025-01</td>
 <td style="text-align: left;">2026-12-31</td>
@@ -353,7 +437,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>The first line has the names of the columns. There are 109 columns with a name and 1 without one: each line ends with a comma, which creates an empty column at the end.</li>
 <li>Missing values are empty fields.</li>
 <li>Minutes, distances and most yes/no indicators are written with decimals, such as <code>15.00</code> or <code>1.00</code>, although they are whole numbers.</li>
-<li>Clock times are text in the form <code>hhmm</code>, with leading zeros. Midnight at the end of the day is <code>2400</code>, which appears 8,958 times.</li>
+<li>Clock times are text in the form <code>hhmm</code>, with leading zeros. Midnight at the end of the day is <code>2400</code>, which appears 17,836 times.</li>
 </ul>
 </section>
 <section id="reading" class="level2">
@@ -365,7 +449,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Read with explicit types.</strong> The type of each column comes from the schema. It is never guessed from the data.</li>
 <li><strong>Count the rows.</strong> The number must be the one recorded in the manifest.</li>
 </ol>
-<p>Months are read one at a time, because each takes about 510 MB of memory.</p>
+<p>Months are read one at a time, because each takes about 513 MB of memory.</p>
 <section id="types" class="level3">
 <h3 class="anchored" data-anchor-id="types">Types</h3>
 <div class="cell">
@@ -477,6 +561,114 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td style="text-align: left;">2024-01</td>
+<td style="text-align: right;">547,271</td>
+<td style="text-align: right;">547,271</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">334</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-02</td>
+<td style="text-align: right;">519,221</td>
+<td style="text-align: right;">519,221</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">332</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-03</td>
+<td style="text-align: right;">591,767</td>
+<td style="text-align: right;">591,767</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">331</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-04</td>
+<td style="text-align: right;">582,185</td>
+<td style="text-align: right;">582,185</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">332</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-05</td>
+<td style="text-align: right;">609,743</td>
+<td style="text-align: right;">609,743</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">338</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-06</td>
+<td style="text-align: right;">611,132</td>
+<td style="text-align: right;">611,132</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">340</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-07</td>
+<td style="text-align: right;">634,613</td>
+<td style="text-align: right;">634,613</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">342</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-08</td>
+<td style="text-align: right;">619,025</td>
+<td style="text-align: right;">619,025</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">342</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-09</td>
+<td style="text-align: right;">582,622</td>
+<td style="text-align: right;">582,622</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">340</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-10</td>
+<td style="text-align: right;">615,497</td>
+<td style="text-align: right;">615,497</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">337</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-11</td>
+<td style="text-align: right;">575,404</td>
+<td style="text-align: right;">575,404</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">334</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-12</td>
+<td style="text-align: right;">590,581</td>
+<td style="text-align: right;">590,581</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">337</td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;">2025-01</td>
 <td style="text-align: right;">539,747</td>
@@ -605,84 +797,174 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">WN</td>
+<td style="text-align: left;">Southwest Airlines Co.</td>
+<td style="text-align: right;">1,419,419</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">DL</td>
+<td style="text-align: left;">Delta Air Lines Inc.</td>
+<td style="text-align: right;">1,009,174</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">AA</td>
+<td style="text-align: left;">American Airlines Inc.</td>
+<td style="text-align: right;">984,306</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">UA</td>
+<td style="text-align: left;">United Air Lines Inc.</td>
+<td style="text-align: right;">760,451</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">OO</td>
+<td style="text-align: left;">SkyWest Airlines Inc.</td>
+<td style="text-align: right;">744,658</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">YX</td>
+<td style="text-align: left;">Republic Airline</td>
+<td style="text-align: right;">301,465</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">MQ</td>
+<td style="text-align: left;">Envoy Air</td>
+<td style="text-align: right;">279,955</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">NK</td>
+<td style="text-align: left;">Spirit Air Lines</td>
+<td style="text-align: right;">261,103</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">AS</td>
+<td style="text-align: left;">Alaska Airlines Inc.</td>
+<td style="text-align: right;">245,819</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">B6</td>
+<td style="text-align: left;">JetBlue Airways</td>
+<td style="text-align: right;">240,282</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">OH</td>
+<td style="text-align: left;">PSA Airlines Inc.</td>
+<td style="text-align: right;">227,971</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">F9</td>
+<td style="text-align: left;">Frontier Airlines Inc.</td>
+<td style="text-align: right;">208,624</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">9E</td>
+<td style="text-align: left;">Endeavor Air Inc.</td>
+<td style="text-align: right;">200,094</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">G4</td>
+<td style="text-align: left;">Allegiant Air</td>
+<td style="text-align: right;">117,210</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024</td>
+<td style="text-align: left;">HA</td>
+<td style="text-align: left;">Hawaiian Airlines Inc.</td>
+<td style="text-align: right;">78,530</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">WN</td>
 <td style="text-align: left;">Southwest Airlines Co.</td>
 <td style="text-align: right;">1,391,885</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">DL</td>
 <td style="text-align: left;">Delta Air Lines Inc.</td>
 <td style="text-align: right;">1,026,332</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">AA</td>
 <td style="text-align: left;">American Airlines Inc.</td>
 <td style="text-align: right;">973,653</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">OO</td>
 <td style="text-align: left;">SkyWest Airlines Inc.</td>
 <td style="text-align: right;">839,821</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">UA</td>
 <td style="text-align: left;">United Air Lines Inc.</td>
 <td style="text-align: right;">795,271</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">YX</td>
 <td style="text-align: left;">Republic Airline</td>
 <td style="text-align: right;">346,036</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">MQ</td>
 <td style="text-align: left;">Envoy Air</td>
 <td style="text-align: right;">299,322</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">OH</td>
 <td style="text-align: left;">PSA Airlines Inc.</td>
 <td style="text-align: right;">248,735</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">AS</td>
 <td style="text-align: left;">Alaska Airlines Inc.</td>
 <td style="text-align: right;">245,588</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">B6</td>
 <td style="text-align: left;">JetBlue Airways</td>
 <td style="text-align: right;">231,413</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">F9</td>
 <td style="text-align: left;">Frontier Airlines Inc.</td>
 <td style="text-align: right;">198,065</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">NK</td>
 <td style="text-align: left;">Spirit Air Lines</td>
 <td style="text-align: right;">194,515</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">G4</td>
 <td style="text-align: left;">Allegiant Air</td>
 <td style="text-align: right;">130,899</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">HA</td>
 <td style="text-align: left;">Hawaiian Airlines Inc.</td>
@@ -695,7 +977,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="missing-values" class="level3">
 <h3 class="anchored" data-anchor-id="missing-values">Missing values</h3>
-<p>Of the 109 columns, 37 have no missing values and 16 are completely empty. Most missing values are not errors: a cancelled flight has no arrival time, and the causes of a delay are given only if the flight arrived 15 minutes late or more.</p>
+<p>Of the 109 columns, 36 have no missing values and 16 are completely empty. Most missing values are not errors: a cancelled flight has no arrival time, and the causes of a delay are given only if the flight arrived 15 minutes late or more.</p>
 <p>The table shows the columns kept in the clean dataset that have missing values, except those about diversion airports:</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -709,119 +991,124 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">CRSElapsedTime</td>
-<td style="text-align: right;">2</td>
+<td style="text-align: left;">Flight_Number_Reporting_Airline</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">&lt; 0.01</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">CRSElapsedTime</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">&lt; 0.01</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Tail_Number</td>
-<td style="text-align: right;">12,501</td>
-<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">32,653</td>
+<td style="text-align: right;">0.23</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">DepTime</td>
-<td style="text-align: right;">98,170</td>
-<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">190,829</td>
+<td style="text-align: right;">1.36</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">DepDelay</td>
-<td style="text-align: right;">98,591</td>
-<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">191,561</td>
+<td style="text-align: right;">1.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DepDel15</td>
+<td style="text-align: right;">191,561</td>
+<td style="text-align: right;">1.36</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">DepDel15</td>
-<td style="text-align: right;">98,591</td>
+<td style="text-align: left;">TaxiOut</td>
+<td style="text-align: right;">197,917</td>
 <td style="text-align: right;">1.41</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">TaxiOut</td>
-<td style="text-align: right;">102,183</td>
-<td style="text-align: right;">1.46</td>
+<td style="text-align: left;">WheelsOff</td>
+<td style="text-align: right;">197,917</td>
+<td style="text-align: right;">1.41</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">WheelsOff</td>
-<td style="text-align: right;">102,183</td>
-<td style="text-align: right;">1.46</td>
+<td style="text-align: left;">ArrTime</td>
+<td style="text-align: right;">202,462</td>
+<td style="text-align: right;">1.44</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">WheelsOn</td>
-<td style="text-align: right;">104,608</td>
-<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">202,464</td>
+<td style="text-align: right;">1.44</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">TaxiIn</td>
-<td style="text-align: right;">104,608</td>
-<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">202,464</td>
+<td style="text-align: right;">1.44</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">ArrTime</td>
-<td style="text-align: right;">104,608</td>
-<td style="text-align: right;">1.49</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">ArrDelay</td>
-<td style="text-align: right;">122,135</td>
-<td style="text-align: right;">1.74</td>
+<td style="text-align: right;">235,949</td>
+<td style="text-align: right;">1.68</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">ArrDel15</td>
-<td style="text-align: right;">122,135</td>
-<td style="text-align: right;">1.74</td>
+<td style="text-align: right;">235,949</td>
+<td style="text-align: right;">1.68</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">ActualElapsedTime</td>
-<td style="text-align: right;">122,135</td>
-<td style="text-align: right;">1.74</td>
+<td style="text-align: right;">235,949</td>
+<td style="text-align: right;">1.68</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">AirTime</td>
-<td style="text-align: right;">122,135</td>
-<td style="text-align: right;">1.74</td>
+<td style="text-align: right;">235,949</td>
+<td style="text-align: right;">1.68</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">CarrierDelay</td>
-<td style="text-align: right;">5,466,981</td>
-<td style="text-align: right;">78.08</td>
+<td style="text-align: right;">11,096,078</td>
+<td style="text-align: right;">78.80</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">WeatherDelay</td>
-<td style="text-align: right;">5,466,981</td>
-<td style="text-align: right;">78.08</td>
+<td style="text-align: right;">11,096,078</td>
+<td style="text-align: right;">78.80</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">NASDelay</td>
-<td style="text-align: right;">5,466,981</td>
-<td style="text-align: right;">78.08</td>
+<td style="text-align: right;">11,096,078</td>
+<td style="text-align: right;">78.80</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">SecurityDelay</td>
-<td style="text-align: right;">5,466,981</td>
-<td style="text-align: right;">78.08</td>
+<td style="text-align: right;">11,096,078</td>
+<td style="text-align: right;">78.80</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">LateAircraftDelay</td>
-<td style="text-align: right;">5,466,981</td>
-<td style="text-align: right;">78.08</td>
+<td style="text-align: right;">11,096,078</td>
+<td style="text-align: right;">78.80</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">CancellationCode</td>
-<td style="text-align: right;">6,898,743</td>
-<td style="text-align: right;">98.53</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FirstDepTime</td>
-<td style="text-align: right;">6,947,107</td>
-<td style="text-align: right;">99.22</td>
+<td style="text-align: right;">13,881,489</td>
+<td style="text-align: right;">98.59</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">TotalAddGTime</td>
-<td style="text-align: right;">6,947,122</td>
-<td style="text-align: right;">99.22</td>
+<td style="text-align: left;">FirstDepTime</td>
+<td style="text-align: right;">13,975,378</td>
+<td style="text-align: right;">99.25</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">TotalAddGTime</td>
+<td style="text-align: right;">13,975,407</td>
+<td style="text-align: right;">99.25</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">LongestAddGTime</td>
-<td style="text-align: right;">6,947,124</td>
-<td style="text-align: right;">99.22</td>
+<td style="text-align: right;">13,975,409</td>
+<td style="text-align: right;">99.25</td>
 </tr>
 </tbody>
 </table>

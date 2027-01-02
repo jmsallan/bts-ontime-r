@@ -852,9 +852,9 @@ ul.task-list li input[type="checkbox"] {
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 9%">
-<col style="width: 86%">
-<col style="width: 4%">
+<col style="width: 8%">
+<col style="width: 88%">
+<col style="width: 3%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -886,12 +886,12 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>flag_air_return</code></td>
-<td style="text-align: left;">Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? If it was completed, air_time includes time on the ground</td>
+<td style="text-align: left;">Did the flight land at a diversion airport, nearly always the origin, without being counted as diverted? There must be a landing time there. If it was completed, air_time includes time on the ground</td>
 <td style="text-align: left;">logical</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>flag_no_cause</code></td>
-<td style="text-align: left;">Is the arrival delay of 15 minutes or more, with the five causes at 0?</td>
+<td style="text-align: left;">Is the arrival delay of 15 minutes or more, with the five causes at 0 or missing?</td>
 <td style="text-align: left;">logical</td>
 </tr>
 <tr class="odd">
@@ -910,7 +910,7 @@ ul.task-list li input[type="checkbox"] {
 <p>These tables are in <code>data/reference/</code>. They hold the airports and carriers that appear in the dataset.</p>
 <section id="airports" class="level3">
 <h3 class="anchored" data-anchor-id="airports">Airports</h3>
-<p>352 airports. Join them by <code>airport_id</code> with <code>origin_airport_id</code>, <code>dest_airport_id</code>, <code>div1_airport_id</code> or <code>div2_airport_id</code>, and not by code, because codes change.</p>
+<p>358 airports. Join them by <code>airport_id</code> with <code>origin_airport_id</code>, <code>dest_airport_id</code>, <code>div1_airport_id</code> or <code>div2_airport_id</code>, and not by code, because codes change.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -993,71 +993,76 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td style="text-align: left;">9E</td>
+<td style="text-align: right;">20363</td>
+<td style="text-align: left;">Endeavor Air Inc.</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">AA</td>
 <td style="text-align: right;">19805</td>
 <td style="text-align: left;">American Airlines Inc.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">AS</td>
 <td style="text-align: right;">19930</td>
 <td style="text-align: left;">Alaska Airlines Inc.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">B6</td>
 <td style="text-align: right;">20409</td>
 <td style="text-align: left;">JetBlue Airways</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">DL</td>
 <td style="text-align: right;">19790</td>
 <td style="text-align: left;">Delta Air Lines Inc.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">F9</td>
 <td style="text-align: right;">20436</td>
 <td style="text-align: left;">Frontier Airlines Inc.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">G4</td>
 <td style="text-align: right;">20368</td>
 <td style="text-align: left;">Allegiant Air</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">HA</td>
 <td style="text-align: right;">19690</td>
 <td style="text-align: left;">Hawaiian Airlines Inc.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">MQ</td>
 <td style="text-align: right;">20398</td>
 <td style="text-align: left;">Envoy Air</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">NK</td>
 <td style="text-align: right;">20416</td>
 <td style="text-align: left;">Spirit Air Lines</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">OH</td>
 <td style="text-align: right;">20397</td>
 <td style="text-align: left;">PSA Airlines Inc.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">OO</td>
 <td style="text-align: right;">20304</td>
 <td style="text-align: left;">SkyWest Airlines Inc.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">UA</td>
 <td style="text-align: right;">19977</td>
 <td style="text-align: left;">United Air Lines Inc.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">WN</td>
 <td style="text-align: right;">19393</td>
 <td style="text-align: left;">Southwest Airlines Co.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">YX</td>
 <td style="text-align: right;">20452</td>
 <td style="text-align: left;">Republic Airline</td>

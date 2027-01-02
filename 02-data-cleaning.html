@@ -198,7 +198,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This page explains how the monthly files of BTS become the clean dataset, and why. Its figures are computed from the data when the page is rendered. They cover 12 months and 7,001,619 flights (years: 2025).</p>
+<p>This page explains how the monthly files of BTS become the clean dataset, and why. Its figures are computed from the data when the page is rendered. They cover 24 months and 14,080,680 flights (years: 2024, 2025).</p>
 <section id="principles" class="level2">
 <h2 class="anchored" data-anchor-id="principles">Principles</h2>
 <ol type="1">
@@ -222,7 +222,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="selection-of-columns" class="level2">
 <h2 class="anchored" data-anchor-id="selection-of-columns">Selection of columns</h2>
-<p>Of the 109 columns published by BTS, 55 are kept. The reason for dropping each of the others is in the <code>drop_reason</code> column of <code>metadata/schema.csv</code>. They can be derived from other columns, are attributes of the airport found in the reference table, or refer to the third and later diversion airports, which affect 5 flights.</p>
+<p>Of the 109 columns published by BTS, 55 are kept. The reason for dropping each of the others is in the <code>drop_reason</code> column of <code>metadata/schema.csv</code>. They can be derived from other columns, are attributes of the airport found in the reference table, or refer to the third and later diversion airports, which affect 6 flights.</p>
 </section>
 <section id="times-in-utc" class="level2">
 <h2 class="anchored" data-anchor-id="times-in-utc">Times in UTC</h2>
@@ -274,45 +274,45 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="landing-elsewhere-without-being-diverted-flag_air_return">2. Landing elsewhere without being diverted (<code>flag_air_return</code>)</h3>
 <ul>
 <li><strong>Issue:</strong> some flights have a diversion airport but are not counted as diverted. In nearly all of them <code>div_airport_landings</code> is 9, which is a code and not a count.</li>
-<li><strong>Evidence:</strong> the diversion airport is the origin in 693 of them: the aircraft took off and came back. 694 were finally cancelled and 16 are counted as completed. In completed flights, <code>air_time</code> includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: 1.</li>
-<li><strong>Decision:</strong> keep the status given by BTS and flag the flight. Do not use <code>air_time</code> in flagged flights.</li>
-<li><strong>Flights affected:</strong> 710.</li>
+<li><strong>Evidence:</strong> the diversion airport is the origin in 1,245 of them: the aircraft took off and came back. 1,275 were finally cancelled and 16 are counted as completed. In completed flights, <code>air_time</code> includes the time on the ground between the two take-offs. Flights counted as completed but without an arrival: 1. Another 2 flights have a diversion airport but no landing time there. Nothing else suggests that they landed on the way: the number of landings is missing too, and their air time is normal for the route.</li>
+<li><strong>Decision:</strong> keep the status given by BTS and flag the flight if it has a landing time at the diversion airport. Do not use <code>air_time</code> in flagged flights.</li>
+<li><strong>Flights affected:</strong> 1,291.</li>
 </ul>
 </section>
 <section id="delay-without-a-cause-flag_no_cause" class="level3">
 <h3 class="anchored" data-anchor-id="delay-without-a-cause-flag_no_cause">3. Delay without a cause (<code>flag_no_cause</code>)</h3>
 <ul>
-<li><strong>Issue:</strong> the causes of a delay must add up to the arrival delay, but in some flights the five are 0.</li>
-<li><strong>Evidence:</strong> of 1,534,638 flights with causes, 14 have all of them at 0. 14 of these also returned to the origin (rule 2).</li>
-<li><strong>Decision:</strong> flag the flight. The 0 means that the cause was not reported, but it is kept. The delay is not shared out among causes.</li>
-<li><strong>Flights affected:</strong> 14.</li>
+<li><strong>Issue:</strong> the causes of a delay must add up to the arrival delay, but in some flights the five are 0 or missing.</li>
+<li><strong>Evidence:</strong> the 16 flights affected arrived 15 minutes late or more. In 2 of them the causes are missing, and in the others they are 0. 2,984,602 flights have their causes filled in, these zeros included. 14 of the flights affected also landed elsewhere (rule 2).</li>
+<li><strong>Decision:</strong> flag the flight. Both the 0 and the missing value mean that the cause was not reported, and they are kept as published. The delay is not shared out among causes.</li>
+<li><strong>Flights affected:</strong> 16.</li>
 </ul>
 </section>
 <section id="inconsistent-schedule-flag_schedule" class="level3">
 <h3 class="anchored" data-anchor-id="inconsistent-schedule-flag_schedule">4. Inconsistent schedule (<code>flag_schedule</code>)</h3>
 <ul>
 <li><strong>Issue:</strong> the scheduled departure plus the scheduled elapsed time does not always give the scheduled arrival time.</li>
-<li><strong>Evidence:</strong> this includes 2 flights without a scheduled elapsed time and 10 in which it is under 15 minutes or negative. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.</li>
+<li><strong>Evidence:</strong> this includes 3 flights without a scheduled elapsed time and 12 in which it is under 15 minutes or negative. 513 of the flights were diverted. No field is always the wrong one: in some flights the arrival delay agrees with the scheduled arrival time, and in others with the elapsed time.</li>
 <li><strong>Decision:</strong> flag the flight and do not correct it. <code>sched_arr_utc</code> is missing if there is no scheduled elapsed time.</li>
-<li><strong>Flights affected:</strong> 224.</li>
+<li><strong>Flights affected:</strong> 915.</li>
 </ul>
 </section>
 <section id="repeated-or-skipped-hour-flag_dst" class="level3">
 <h3 class="anchored" data-anchor-id="repeated-or-skipped-hour-flag_dst">5. Repeated or skipped hour (<code>flag_dst</code>)</h3>
 <ul>
 <li><strong>Issue:</strong> when clocks go back, a local time occurs twice. When they go forward, an hour does not exist.</li>
-<li><strong>Evidence:</strong> the scheduled departure of 4 flights is in one of these hours.</li>
+<li><strong>Evidence:</strong> the scheduled departure of 10 flights is in one of these hours.</li>
 <li><strong>Decision:</strong> for a repeated time, take the instant that agrees with the scheduled arrival. If both or neither agree, take the first. A time that does not exist is read with the offset in force before the change. Flag the flight in all cases.</li>
-<li><strong>Flights affected:</strong> 4.</li>
+<li><strong>Flights affected:</strong> 10.</li>
 </ul>
 </section>
 <section id="clock-times-that-disagree-with-the-delay-flag_clock" class="level3">
 <h3 class="anchored" data-anchor-id="clock-times-that-disagree-with-the-delay-flag_clock">6. Clock times that disagree with the delay (<code>flag_clock</code>)</h3>
 <ul>
 <li><strong>Issue:</strong> the departure or arrival computed in UTC does not always match the clock time reported.</li>
-<li><strong>Evidence:</strong> 58 of the 157 flights were on dates close to a change of clocks, which suggests that the delay was computed without taking it into account.</li>
+<li><strong>Evidence:</strong> 266 of the 506 flights were on dates close to a change of clocks, which suggests that the delay was computed without taking it into account.</li>
 <li><strong>Decision:</strong> flag the flight and do not correct it, because the wrong field is not known.</li>
-<li><strong>Flights affected:</strong> 157, including those of rule 7.</li>
+<li><strong>Flights affected:</strong> 506, including those of rule 7.</li>
 </ul>
 </section>
 <section id="negative-elapsed-time-flag_clock" class="level3">
@@ -328,9 +328,9 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="impossible-speed-flag_speed">8. Impossible speed (<code>flag_speed</code>)</h3>
 <ul>
 <li><strong>Issue:</strong> in some flights the distance and the air time give a speed that an airliner cannot reach.</li>
-<li><strong>Evidence:</strong> 24 flights exceed an average of 700 mph.</li>
+<li><strong>Evidence:</strong> 47 flights exceed an average of 700 mph.</li>
 <li><strong>Decision:</strong> flag the flight and do not correct it.</li>
-<li><strong>Flights affected:</strong> 24.</li>
+<li><strong>Flights affected:</strong> 47.</li>
 </ul>
 </section>
 </section>
@@ -338,9 +338,9 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="unusual-values-left-as-they-are">Unusual values left as they are</h2>
 <p>These values are possible, so they have no flag:</p>
 <ul>
-<li><strong>Delays of more than 24 hours:</strong> 637 departures and 643 arrivals.</li>
-<li><strong>No tail number:</strong> 12,501 flights, of which 12,501 were cancelled.</li>
-<li><strong>A departure time but no departure delay:</strong> 421 flights, of which 421 were cancelled. The delay is not computed.</li>
+<li><strong>Delays of more than 24 hours:</strong> 1,203 departures and 1,210 arrivals.</li>
+<li><strong>No tail number:</strong> 32,653 flights, of which 32,653 were cancelled.</li>
+<li><strong>A departure time but no departure delay:</strong> 732 flights, of which 732 were cancelled. The delay is not computed.</li>
 <li><strong>Actual times at <code>2400</code>:</strong> this is midnight.</li>
 </ul>
 </section>
@@ -351,9 +351,9 @@ ul.task-list li input[type="checkbox"] {
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 66%">
-<col style="width: 16%">
-<col style="width: 17%">
+<col style="width: 70%">
+<col style="width: 14%">
+<col style="width: 15%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -365,79 +365,84 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Columns and types are the documented ones</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rows are those of the raw file</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Dates are in the month of the file</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Every day of the month is present</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">The key of each flight is unique</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Status is a known value</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Only cancelled flights have a cancellation code</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Delay indicators agree with the delays</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Causes are given only for flights 15 minutes late or more</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Flights 15 minutes late or more have the five causes, unless flagged</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Causes add up to the arrival delay, unless flagged</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Every flight has a scheduled departure in UTC</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Flags are never missing</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">No airport has schedules that suggest a wrong time zone</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: left;">Flags are never missing</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">No airport has schedules that suggest a wrong time zone</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Status agrees with the BTS indicators</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>A wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The last but one check looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with <code>flag_schedule</code>.</p>
+<p>A wrong time zone would make the scheduled arrivals of an airport disagree in nearly all its flights. The check of time zones looks for airports with this pattern: at least 20 flights in the month, and more than 10% of them with <code>flag_schedule</code>.</p>
 <p><code>scripts/04_validate.R</code> repeats the checks that do not need the raw files on the saved Parquet files.</p>
 </section>
 <section id="counts-by-month" class="level2">
@@ -457,6 +462,102 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td style="text-align: left;">2024-01</td>
+<td style="text-align: right;">547,271</td>
+<td style="text-align: right;">547,271</td>
+<td style="text-align: right;">525,370</td>
+<td style="text-align: right;">20,389</td>
+<td style="text-align: right;">1,512</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-02</td>
+<td style="text-align: right;">519,221</td>
+<td style="text-align: right;">519,221</td>
+<td style="text-align: right;">515,269</td>
+<td style="text-align: right;">3,002</td>
+<td style="text-align: right;">950</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-03</td>
+<td style="text-align: right;">591,767</td>
+<td style="text-align: right;">591,767</td>
+<td style="text-align: right;">585,413</td>
+<td style="text-align: right;">5,120</td>
+<td style="text-align: right;">1,234</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-04</td>
+<td style="text-align: right;">582,185</td>
+<td style="text-align: right;">582,185</td>
+<td style="text-align: right;">576,915</td>
+<td style="text-align: right;">4,035</td>
+<td style="text-align: right;">1,235</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-05</td>
+<td style="text-align: right;">609,743</td>
+<td style="text-align: right;">609,743</td>
+<td style="text-align: right;">599,226</td>
+<td style="text-align: right;">8,244</td>
+<td style="text-align: right;">2,273</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-06</td>
+<td style="text-align: right;">611,132</td>
+<td style="text-align: right;">611,132</td>
+<td style="text-align: right;">601,272</td>
+<td style="text-align: right;">7,876</td>
+<td style="text-align: right;">1,984</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-07</td>
+<td style="text-align: right;">634,613</td>
+<td style="text-align: right;">634,613</td>
+<td style="text-align: right;">613,938</td>
+<td style="text-align: right;">18,372</td>
+<td style="text-align: right;">2,303</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-08</td>
+<td style="text-align: right;">619,025</td>
+<td style="text-align: right;">619,025</td>
+<td style="text-align: right;">604,303</td>
+<td style="text-align: right;">12,714</td>
+<td style="text-align: right;">2,008</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-09</td>
+<td style="text-align: right;">582,622</td>
+<td style="text-align: right;">582,622</td>
+<td style="text-align: right;">578,262</td>
+<td style="text-align: right;">3,499</td>
+<td style="text-align: right;">861</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-10</td>
+<td style="text-align: right;">615,497</td>
+<td style="text-align: right;">615,497</td>
+<td style="text-align: right;">608,514</td>
+<td style="text-align: right;">6,284</td>
+<td style="text-align: right;">699</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-11</td>
+<td style="text-align: right;">575,404</td>
+<td style="text-align: right;">575,404</td>
+<td style="text-align: right;">571,933</td>
+<td style="text-align: right;">2,629</td>
+<td style="text-align: right;">842</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-12</td>
+<td style="text-align: right;">590,581</td>
+<td style="text-align: right;">590,581</td>
+<td style="text-align: right;">584,832</td>
+<td style="text-align: right;">4,151</td>
+<td style="text-align: right;">1,598</td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;">2025-01</td>
 <td style="text-align: right;">539,747</td>
@@ -574,6 +675,126 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td style="text-align: left;">2024-01</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-02</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-04</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-05</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-06</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-07</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">316</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-08</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-09</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2024-11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2024-12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;">2025-01</td>
 <td style="text-align: right;">0</td>
