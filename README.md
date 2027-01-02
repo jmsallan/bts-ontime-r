@@ -4,13 +4,13 @@
 
 A reproducible R pipeline that downloads, cleans and documents the **Reporting Carrier On-Time Performance (1987-present)** table of the U.S. Bureau of Transportation Statistics (BTS). Its goal is a clean, documented dataset on which air transport delays can be analysed. Modelling those delays is outside its scope.
 
-The current scope is the 12 months of 2025. Years and months are set in [`config.yml`](config.yml).
+The current scope is the 24 months of 2024 and 2025. Years and months are set in [`config.yml`](config.yml).
 
 The documentation is on the [project website](https://jmsallan.github.io/bts-ontime-r/).
 
 ## Status
 
-Version 1.0.0 covers the whole process for 2025, from the download to the validated dataset and its documentation. The next step is to add other years. [`NEWS.md`](NEWS.md) describes each version and its limitations.
+Version 1.1.0 covers the whole process for 2024 and 2025, from the download to the validated dataset and its documentation. The next step is to add earlier years. [`NEWS.md`](NEWS.md) describes each version and its limitations.
 
 The documentation has four parts: [acquisition and reading](docs/01-data-acquisition.qmd), [cleaning](docs/02-data-cleaning.qmd), [data dictionary](docs/03-data-dictionary.qmd) and [data quality](docs/04-data-quality.qmd).
 
@@ -36,7 +36,7 @@ Rscript scripts/04_validate.R
 
 The first script downloads every month listed in `config.yml`, one at a time. A monthly ZIP file takes about 30 MB, and the CSV inside it about 250 MB. The files are not extracted to disk. The second script builds the tables of airports and carriers. The third cleans and validates each month and saves it, and the fourth checks the saved files.
 
-For the 12 months of 2025, the whole process took 11 minutes on a Mac, of which 3 were processing and the rest downloading. It needs about 550 MB of disk space, besides the R packages. If it is interrupted, run it again: months already downloaded are skipped.
+Downloading a year of data has taken between 8 and 27 minutes, depending on the connection and on BTS. Processing the 24 months took 6 minutes on a Mac. The whole needs about 1.1 GB of disk space, besides the R packages. If it is interrupted, run it again: months already downloaded are skipped.
 
 After downloading, git shows `metadata/download_manifest.csv` and `metadata/reference_manifest.csv` as modified, because they record the date of each download. If only the `downloaded_at` column changes, the data are the same as those used here. If `csv_sha256` changes, BTS has revised that month.
 
