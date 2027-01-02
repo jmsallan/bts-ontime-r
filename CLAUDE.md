@@ -91,7 +91,7 @@ Do not confuse this table with *Marketing Carrier On-Time Performance* (from Jan
 
 - Skip a month already on disk whose checksum matches the manifest; provide a `force` option. BTS can revise published months, so a change on re-download must be reported, never silently accepted. Compare `csv_sha256` (contents), because the ZIP checksum can change without the data changing. The replaced ZIP goes to `data/raw/superseded/`.
 - Download sequentially with a pause and a few retries with backoff. Raise R's default 60 s timeout.
-- Download to a temporary name and rename only after the ZIP opens and contains the expected CSV. A server error can arrive as an HTML page saved as `.zip`.
+- Download to a temporary name and rename only after the ZIP opens, contains the expected CSV, and its size and CRC-32 are right. Base R does not check the CRC of a ZIP: see `zip_to_gzip()`. A server error can arrive as an HTML page saved as `.zip`.
 - Never disable TLS certificate verification. If it fails, stop and report it.
 - Files in `data/raw/` are immutable. All corrections happen in code.
 

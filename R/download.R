@@ -56,8 +56,8 @@ file_sha256 <- function(path) {
 #'
 #' Fails if the file is not a readable ZIP (for example, an HTML error page)
 #' or does not hold exactly one CSV for the expected month. The whole CSV is
-#' read and its size compared with the one declared in the ZIP, so an
-#' incomplete file is also detected.
+#' read, and its size and CRC-32 checksum compared with those declared in the
+#' ZIP, so an incomplete or damaged file is also detected.
 #'
 #' @param path Path to the ZIP file.
 #' @param year,month Expected period.
@@ -68,7 +68,10 @@ inspect_zip <- function(path, year, month) {
     stop("The server did not return a ZIP file.", call. = FALSE)
   }
 
-  # A damaged ZIP produces warnings rather than errors in base R.
+  gz_path <- tempfile(fileext = ".gz")
+  on.exit(unlink(gz_path))
+
+  # A damaged file produces warnings rather than errors in base R.
   withCallingHandlers(
     {
       listing <- utils::unzip(path, list = TRUE)
@@ -84,14 +87,16 @@ inspect_zip <- function(path, year, month) {
           call. = FALSE
         )
       }
-      # R can stop reading a damaged ZIP early without any warning.
-      size <- measure_csv(path, csv_name)
+      # R does not check the checksum of the files inside a ZIP, but it does
+      # with gzip files. It can also stop early without any warning.
+      zip_to_gzip(path, csv_name, gz_path)
+      size <- measure_csv(gz_path)
       if (size$bytes != listing$Length[contents == csv_name]) {
         stop("Damaged ZIP file: the CSV is incomplete.", call. = FALSE)
       }
       list(
         csv_name = csv_name,
-        csv_sha256 = paste0(openssl::sha256(unz(path, csv_name))),
+        csv_sha256 = paste0(openssl::sha256(gzfile(gz_path))),
         n_rows = size$lines - 1L
       )
     },
@@ -101,13 +106,76 @@ inspect_zip <- function(path, year, month) {
   )
 }
 
-#' Count the lines and bytes of a CSV inside a ZIP without loading it into memory
+#' Copy a file inside a ZIP to a gzip file, without decompressing it
+#'
+#' Both formats hold the same compressed data, followed in gzip by the CRC-32
+#' checksum and the size. They are taken from the directory of the ZIP, so that
+#' reading the gzip file checks the data against them.
 #'
 #' @param zip_path Path to the ZIP file.
-#' @param csv_name Name of the CSV inside it.
+#' @param name Name of the file inside it.
+#' @param gz_path Path of the gzip file to write.
+zip_to_gzip <- function(zip_path, name, gz_path) {
+  bytes <- readBin(zip_path, "raw", n = file.size(zip_path))
+  take <- function(start, n) {
+    if (start < 0 || start + n > length(bytes)) {
+      stop("Damaged ZIP file: its directory is not valid.", call. = FALSE)
+    }
+    bytes[start + seq_len(n)]
+  }
+  # Unsigned little-endian number of n bytes that starts after `start` bytes.
+  number <- function(start, n) sum(as.numeric(take(start, n)) * 256^(seq_len(n) - 1))
+  has_signature <- function(start, last) {
+    identical(take(start, 4), as.raw(c(0x50, 0x4b, last)))
+  }
+
+  # The end record is in the last 22 bytes, or before if there is a comment.
+  end <- length(bytes) - 22
+  first <- max(0, end - 65535)
+  while (end >= first && !has_signature(end, c(0x05, 0x06))) end <- end - 1
+  if (end < first) stop("Damaged ZIP file: it has no directory.", call. = FALSE)
+
+  entry <- number(end + 16, 4)
+  repeat {
+    if (!has_signature(entry, c(0x01, 0x02))) {
+      stop("Damaged ZIP file: ", name, " is not in its directory.", call. = FALSE)
+    }
+    name_length <- number(entry + 28, 2)
+    if (identical(take(entry + 46, name_length), charToRaw(name))) break
+    entry <- entry + 46 + name_length + number(entry + 30, 2) + number(entry + 32, 2)
+  }
+  method <- number(entry + 10, 2)
+  checksum_and_size <- c(take(entry + 16, 4), take(entry + 24, 4))
+  header <- number(entry + 42, 4)
+  data <- take(
+    header + 30 + number(header + 26, 2) + number(header + 28, 2), number(entry + 20, 4)
+  )
+
+  con <- file(gz_path, open = "wb")
+  on.exit(close(con))
+  writeBin(as.raw(c(0x1f, 0x8b, 0x08, 0, 0, 0, 0, 0, 0, 0xff)), con)
+  if (method == 8) {
+    writeBin(data, con)
+  } else if (method == 0) {
+    # Data stored without compression, in blocks of up to 65535 bytes.
+    for (start in seq(0, max(length(data) - 1, 0), by = 65535)) {
+      n <- min(65535, length(data) - start)
+      size <- as.raw(c(n %% 256, n %/% 256))
+      writeBin(c(as.raw(start + n == length(data)), size, !size), con)
+      writeBin(data[start + seq_len(n)], con)
+    }
+  } else {
+    stop("The ZIP file uses an unknown compression method.", call. = FALSE)
+  }
+  writeBin(checksum_and_size, con)
+}
+
+#' Count the lines and bytes of a compressed CSV without loading it into memory
+#'
+#' @param gz_path Path to the gzip file.
 #' @return A list with `lines` and `bytes`.
-measure_csv <- function(zip_path, csv_name) {
-  con <- unz(zip_path, csv_name, open = "rb")
+measure_csv <- function(gz_path) {
+  con <- gzfile(gz_path, open = "rb")
   on.exit(close(con))
   n <- 0L
   bytes <- 0

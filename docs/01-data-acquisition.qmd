@@ -73,7 +73,7 @@ BTS publishes one ZIP file per month. Each one contains a CSV file with the flig
 
 - is a ZIP file, and not an error page;
 - contains exactly one CSV for the month requested;
-- is complete: the whole CSV is read and its size compared with the one declared in the ZIP.
+- is complete and undamaged: the whole CSV is read, and its size and CRC-32 checksum are compared with those declared in the ZIP.
 
 `metadata/download_manifest.csv` records the origin, date, size and SHA-256 checksums of each file, and its number of rows. A file already on disk is not downloaded again if its checksum matches. If BTS revises a month, the change is reported and the previous file is kept.
 

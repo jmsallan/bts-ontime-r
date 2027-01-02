@@ -1,13 +1,15 @@
 # These tests use small placeholder files, not BTS data, and no network.
 source(testthat::test_path("..", "..", "R", "download.R"), local = TRUE)
 
-make_zip <- function(path, lines, csv_name = "On_Time_2025_1.csv") {
+make_zip <- function(path, lines, csv_name = "On_Time_2025_1.csv", flags = "-jq") {
   testthat::skip_if(Sys.which("zip") == "", "zip command not available")
   dir <- tempfile("zip")
   dir.create(dir)
   csv_path <- file.path(dir, csv_name)
-  writeLines(lines, csv_path)
-  utils::zip(path, csv_path, flags = "-jq", zip = Sys.which("zip"))
+  con <- file(csv_path, open = "wb") # the same line ends on every system
+  writeLines(lines, con)
+  close(con)
+  utils::zip(path, csv_path, flags = flags, zip = Sys.which("zip"))
   path
 }
 
@@ -59,19 +61,43 @@ test_that("a ZIP for another month is rejected", {
 })
 
 test_that("a truncated ZIP is rejected", {
-  path <- make_zip(tempfile(fileext = ".zip"), as.character(runif(5000)))
+  path <- make_zip(tempfile(fileext = ".zip"), as.character(sqrt(1:5000)))
   bytes <- readBin(path, "raw", n = file.size(path))
   writeBin(bytes[seq_len(length(bytes) %/% 2)], path)
   expect_error(inspect_zip(path, 2025L, 1L))
 })
 
 test_that("a ZIP damaged in the middle is rejected", {
-  path <- make_zip(tempfile(fileext = ".zip"), as.character(runif(50000)))
+  path <- make_zip(tempfile(fileext = ".zip"), as.character(sqrt(1:50000)))
   bytes <- readBin(path, "raw", n = file.size(path))
   middle <- length(bytes) %/% 2
   bytes[middle:(middle + 50)] <- as.raw(0)
   writeBin(bytes, path)
   expect_error(inspect_zip(path, 2025L, 1L), "Damaged ZIP")
+})
+
+test_that("damaged data of the right size are rejected", {
+  # Without compression, changing a byte of the data does not change their size.
+  lines <- as.character(1:20000)
+  path <- make_zip(tempfile(fileext = ".zip"), lines, flags = "-jq0")
+  expect_equal(inspect_zip(path, 2025L, 1L)$n_rows, length(lines) - 1L)
+  bytes <- readBin(path, "raw", n = file.size(path))
+  middle <- length(bytes) %/% 2
+  bytes[middle] <- xor(bytes[middle], as.raw(1))
+  writeBin(bytes, path)
+  csv_name <- utils::unzip(path, list = TRUE)$Name
+  expect_length(readLines(unz_con <- unz(path, csv_name)), length(lines)) # R reads it
+  close(unz_con)
+  expect_error(inspect_zip(path, 2025L, 1L), "Damaged ZIP")
+})
+
+test_that("the checksum is that of the CSV, compressed or not", {
+  lines <- as.character(1:20000)
+  expected <- paste0(openssl::sha256(charToRaw(paste0(lines, "\n", collapse = ""))))
+  for (flags in c("-jq", "-jq0")) {
+    path <- make_zip(tempfile(fileext = ".zip"), lines, flags = flags)
+    expect_equal(inspect_zip(path, 2025L, 1L)$csv_sha256, expected)
+  }
 })
 
 test_that("a revision by BTS is reported and the old file is kept", {
